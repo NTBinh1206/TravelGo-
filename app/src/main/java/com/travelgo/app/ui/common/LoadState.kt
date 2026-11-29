@@ -9,11 +9,17 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.SearchOff
+import androidx.compose.material.icons.outlined.WifiOff
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -74,14 +80,28 @@ fun <T> LoadStatus(
     emptyAction: (@Composable () -> Unit)? = null,
 ) {
     val box = modifier.fillMaxWidth().padding(vertical = 24.dp)
+    val online by rememberOnlineState()
+    // Đang lỗi mà có mạng trở lại thì tự tải lại, người dùng không phải bấm "Thử lại".
+    val latestRetry by rememberUpdatedState(onRetry)
+    val isError = state is LoadState.Error
+    val wasOffline = remember { mutableStateOf(!online) }
+    LaunchedEffect(online, isError) {
+        if (online && isError && wasOffline.value) latestRetry()
+        wasOffline.value = !online
+    }
     when (state) {
         LoadState.Loading -> Column(box, horizontalAlignment = Alignment.CenterHorizontally) {
             CircularProgressIndicator(color = Blue, strokeWidth = 3.dp, modifier = Modifier.size(32.dp))
         }
         LoadState.Error -> Message(
-            icon = { Icon(Icons.Outlined.CloudOff, contentDescription = null, tint = Muted, modifier = Modifier.size(36.dp)) },
-            title = "Không tải được dữ liệu",
-            text = "Kiểm tra kết nối mạng rồi thử lại.",
+            icon = {
+                Icon(
+                    if (online) Icons.Outlined.CloudOff else Icons.Outlined.WifiOff,
+                    contentDescription = null, tint = Muted, modifier = Modifier.size(36.dp),
+                )
+            },
+            title = loadErrorText(online).first,
+            text = loadErrorText(online).second,
             action = { TextButton(onClick = onRetry) { Text("Thử lại", color = Blue, fontWeight = FontWeight.SemiBold) } },
             modifier = box,
         )

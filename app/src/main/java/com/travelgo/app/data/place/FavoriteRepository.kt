@@ -13,7 +13,10 @@ class NotSignedInException : Exception("Chưa đăng nhập")
  * Bản thật: [FirestoreFavorites]; chạy không cần Firebase (test, xem trước): [InMemoryFavorites].
  */
 interface FavoriteRepository {
-    /** Id các điểm đã thả tim; đổi tài khoản thì tự đổi theo, đăng xuất thì rỗng. */
+    /**
+     * Id các điểm đã thả tim, điểm mới thả tim đứng đầu (màn Yêu thích hiện theo thứ tự này).
+     * Đổi tài khoản thì tự đổi theo, đăng xuất thì rỗng.
+     */
     val favoriteIds: StateFlow<Set<String>>
 
     /**
@@ -21,6 +24,9 @@ interface FavoriteRepository {
      * ghi lên máy chủ thất bại (bị luật chặn, chưa đăng nhập…) thì gọi [onError] và trạng thái quay lại như cũ.
      */
     fun setFavorite(place: Place, liked: Boolean, onError: (Throwable) -> Unit = {})
+
+    /** Xoá cả danh sách của tài khoản đang đăng nhập (dùng khi xoá tài khoản). Lỗi thì ném ra. */
+    suspend fun clearAll() {}
 }
 
 /** Bản lưu trong bộ nhớ, mất khi tắt app. */
@@ -29,6 +35,11 @@ class InMemoryFavorites : FavoriteRepository {
     override val favoriteIds: StateFlow<Set<String>> = ids.asStateFlow()
 
     override fun setFavorite(place: Place, liked: Boolean, onError: (Throwable) -> Unit) {
-        ids.update { if (liked) it + place.id else it - place.id }
+        // Điểm mới thả tim đứng đầu, giống bản Firestore.
+        ids.update { if (liked) linkedSetOf(place.id) + it else it - place.id }
+    }
+
+    override suspend fun clearAll() {
+        ids.value = emptySet()
     }
 }

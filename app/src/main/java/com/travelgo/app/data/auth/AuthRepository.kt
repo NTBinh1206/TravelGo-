@@ -114,6 +114,23 @@ class AuthRepository(private val auth: FirebaseAuth = FirebaseAuth.getInstance()
         runCatching { CredentialManager.create(context).clearCredentialState(ClearCredentialStateRequest()) }
     }
 
+    /** Đang dùng tài khoản Khách (ẩn danh): đăng xuất là mất luôn tài khoản này. */
+    val isGuest: Boolean get() = auth.currentUser?.isAnonymous == true
+
+    /** Đã bao lâu kể từ lần đăng nhập gần nhất (mili giây); null nếu chưa đăng nhập. */
+    fun msSinceSignIn(now: Long = System.currentTimeMillis()): Long? =
+        auth.currentUser?.metadata?.lastSignInTimestamp?.let { now - it }
+
+    /**
+     * Xoá hẳn tài khoản Firebase đang đăng nhập (dữ liệu trong Firestore phải xoá trước, vì xoá xong là mất quyền).
+     * Firebase chỉ cho xoá khi vừa đăng nhập gần đây, nếu không sẽ ném FirebaseAuthRecentLoginRequiredException.
+     */
+    suspend fun deleteAccount(context: Context) {
+        val user = auth.currentUser ?: throw IllegalStateException("Chưa đăng nhập")
+        user.delete().awaitResult()
+        runCatching { CredentialManager.create(context).clearCredentialState(ClearCredentialStateRequest()) }
+    }
+
     /** Câu báo lỗi dễ hiểu cho người dùng; null nếu họ tự huỷ. */
     fun errorMessage(e: Throwable): String? = when (e) {
         is SignInCancelledException -> null

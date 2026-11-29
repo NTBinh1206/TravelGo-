@@ -1,5 +1,7 @@
 package com.travelgo.app.ui.route
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectable
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -30,7 +32,6 @@ import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.Lightbulb
-import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.outlined.NearMe
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -93,7 +94,6 @@ fun SmartRouteScreen(viewModel: SmartRouteViewModel, onBack: () -> Unit) {
         CenterHeader(
             title = "Lộ trình thông minh",
             onBack = onBack,
-            actionIcon = Icons.Outlined.MoreHoriz,
             modifier = Modifier.padding(top = 8.dp),
         )
         LazyColumn(
@@ -241,7 +241,7 @@ private fun ModeSelector(mode: RouteMode, onChange: (RouteMode) -> Unit) {
                     .height(42.dp)
                     .clip(RoundedCornerShape(12.dp))
                     .background(if (selected) Blue else Color.Transparent)
-                    .clickable { onChange(item) },
+                    .selectable(selected = selected, role = Role.Tab) { onChange(item) },
             ) {
                 Text(
                     item.label,

@@ -10,7 +10,10 @@
 - Lấy vị trí GPS, đổi ra tên tỉnh; chọn tay 1 trong 34 tỉnh thành nếu từ chối quyền hoặc GPS tắt.
 - Trang chủ, Khám phá, Gần bạn, Tìm kiếm: 2.937 điểm du lịch toàn Việt Nam (OpenStreetMap + Wikipedia), lọc theo loại, tìm không dấu. Bấm Điểm đến nổi bật để đổi vị trí sang thành phố đó.
 - Chi tiết địa điểm: ảnh, khoảng cách, thời gian tham quan, giới thiệu Wikipedia, mở Google Maps, chỉ đường.
-- Yêu thích: thả tim lưu theo tài khoản trên Cloud Firestore, đăng nhập máy khác vẫn thấy.
+- Yêu thích: thả tim lưu theo tài khoản trên Cloud Firestore, đăng nhập máy khác vẫn thấy. Xem lại ở Cá nhân → Địa điểm yêu thích (mới thả tim ở trên, bỏ tim ngay trên danh sách).
+- Vị trí tự chọn (tỉnh thành, điểm đến nổi bật) được giữ khi mở lại app, chỉ đổi khi bấm "Dùng vị trí hiện tại". Ở ngoài Việt Nam thì Trang chủ nhắc chọn tỉnh thành.
+- Tài khoản: tự xoá tài khoản trong app (Cá nhân → Xoá tài khoản). Khách đăng xuất được hỏi lại vì sẽ mất tài khoản Khách.
+- Báo lỗi tải dữ liệu theo tình trạng mạng (mất mạng hay máy chủ bận), có mạng lại thì tự tải lại.
 - Bản đồ ở Khám phá: các điểm đang lọc trên OpenStreetMap, chạm để xem và mở chi tiết.
 - Gần bạn: 20 điểm gần nhất, chọn sẵn 5 điểm, chọn 2 đến 5 điểm để lên lộ trình.
 - Ăn uống quanh bạn: 13.652 quán ăn, quán nước trong bán kính 2 km; chạm quán để mở Google Maps xem ảnh, đánh giá.

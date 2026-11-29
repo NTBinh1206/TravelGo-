@@ -29,7 +29,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.FormatListBulleted
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.GridView
-import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Icon
@@ -92,7 +91,6 @@ fun SearchResultScreen(
         BackTitleHeader(
             title = "Kết quả tìm kiếm",
             onBack = onBack,
-            actionIcon = Icons.Outlined.Map,
             modifier = Modifier.padding(top = 8.dp),
         )
         SearchInput(

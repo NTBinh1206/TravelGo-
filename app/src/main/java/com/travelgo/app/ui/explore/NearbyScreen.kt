@@ -1,5 +1,7 @@
 package com.travelgo.app.ui.explore
 
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.semantics
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,7 +25,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.NearMe
 import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.material3.Icon
@@ -77,7 +78,6 @@ fun NearbyScreen(
         CenterHeader(
             title = "Địa điểm gần bạn",
             onBack = onBack,
-            actionIcon = Icons.Outlined.Map,
             modifier = Modifier.padding(top = 8.dp),
         )
         Row(
@@ -166,7 +166,9 @@ private fun SelectablePlaceCard(
             arrowDistance = true,
             distanceKm = distanceKm,
             onClick = onToggle,
-            modifier = if (selected) Modifier.border(2.dp, Blue, shape) else Modifier,
+            // TalkBack đọc được thẻ đang chọn hay chưa (dấu tick chỉ nhìn bằng mắt mới thấy).
+            modifier = (if (selected) Modifier.border(2.dp, Blue, shape) else Modifier)
+                .semantics { stateDescription = if (selected) "Đã chọn cho lộ trình" else "Chưa chọn" },
             trailing = {
                 Box(
                     contentAlignment = Alignment.Center,

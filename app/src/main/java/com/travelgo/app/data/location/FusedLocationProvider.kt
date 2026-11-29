@@ -40,16 +40,23 @@ class FusedLocationProvider(context: Context) : LocationProvider {
 
     private val _currentLocation = MutableStateFlow(loadSavedPoint())
     private val _placeName = MutableStateFlow(prefs.getString(KEY_NAME, null))
+    private val _isManual = MutableStateFlow(prefs.getBoolean(KEY_MANUAL, false))
     override val currentLocation: StateFlow<GeoPoint?> = _currentLocation.asStateFlow()
     override val placeName: StateFlow<String?> = _placeName.asStateFlow()
+    override val isManual: StateFlow<Boolean> = _isManual.asStateFlow()
 
-    override fun updateLocation(point: GeoPoint, placeName: String?) {
+    override fun updateLocation(point: GeoPoint, placeName: String?) = save(point, placeName, manual = true)
+
+    /** Lưu vị trí vào bộ nhớ và vào máy (lần mở app sau vẫn còn, kể cả việc đó là vị trí tự chọn hay GPS). */
+    private fun save(point: GeoPoint, placeName: String?, manual: Boolean) {
         _currentLocation.value = point
         _placeName.value = placeName
+        _isManual.value = manual
         prefs.edit()
             .putString(KEY_LAT, point.lat.toString())
             .putString(KEY_LNG, point.lng.toString())
             .putString(KEY_NAME, placeName)
+            .putBoolean(KEY_MANUAL, manual)
             .apply()
     }
 
@@ -72,7 +79,7 @@ class FusedLocationProvider(context: Context) : LocationProvider {
 
             val point = GeoPoint(location.latitude, location.longitude)
             val name = reverseGeocode(point)
-            updateLocation(point, name ?: "Vị trí của bạn")
+            save(point, name ?: "Vị trí của bạn", manual = false)
             Log.d(TAG, "GPS: $point → $name")
             Result.success(point)
         } catch (e: Exception) {
@@ -142,6 +149,7 @@ class FusedLocationProvider(context: Context) : LocationProvider {
         private const val KEY_LAT = "lat"
         private const val KEY_LNG = "lng"
         private const val KEY_NAME = "name"
+        private const val KEY_MANUAL = "manual"
 
         /** "Thành phố Đà Nẵng" → "Đà Nẵng", "Tỉnh Lâm Đồng" → "Lâm Đồng". */
         fun shortName(raw: String): String {

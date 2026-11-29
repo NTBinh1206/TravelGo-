@@ -17,11 +17,13 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.travelgo.app.components.BottomTabBar
+import com.travelgo.app.data.location.shouldRefreshOnStart
 import com.travelgo.app.di.AppContainer
 import com.travelgo.app.ui.auth.LocationPermissionScreen
 import com.travelgo.app.ui.auth.LocationPickerScreen
 import com.travelgo.app.ui.auth.LoginScreen
 import com.travelgo.app.ui.explore.ExploreScreen
+import com.travelgo.app.ui.favorites.FavoritesScreen
 import com.travelgo.app.ui.explore.NearbyScreen
 import com.travelgo.app.ui.explore.SearchResultScreen
 import com.travelgo.app.ui.home.HomeScreen
@@ -49,10 +51,11 @@ fun TravelGoApp() {
         }
     }
 
-    // Đã có quyền vị trí từ trước thì cập nhật GPS ngầm mỗi lần mở app.
+    // Đã có quyền vị trí từ trước thì cập nhật GPS ngầm mỗi lần mở app,
+    // trừ khi người dùng đang tự chọn một tỉnh / thành phố khác (giữ nguyên lựa chọn đó).
     LaunchedEffect(Unit) {
         val location = AppContainer.locationProvider
-        if (location.hasPermission()) location.refreshFromGps()
+        if (location.shouldRefreshOnStart()) location.refreshFromGps()
     }
 
     Scaffold(
@@ -124,6 +127,14 @@ fun TravelGoApp() {
                             popUpTo(0) { inclusive = true }
                         }
                     },
+                    onOpenFavorites = { navController.navigate(Routes.FAVORITES) { launchSingleTop = true } },
+                )
+            }
+            composable(Routes.FAVORITES) {
+                FavoritesScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenPlace = { id -> navController.openPlace(id) },
+                    onExplore = { navController.navigateToTab(Routes.EXPLORE) },
                 )
             }
             composable(Routes.SEARCH) {

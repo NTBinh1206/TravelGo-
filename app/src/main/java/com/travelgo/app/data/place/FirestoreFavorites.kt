@@ -2,12 +2,18 @@ package com.travelgo.app.data.place
 
 import android.util.Log
 import com.google.firebase.auth.FirebaseAuth
+import com.google.android.gms.tasks.Task
+import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
+import com.google.firebase.firestore.Source
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 
 /**
  * Yêu thích lưu trên Cloud Firestore, mỗi tài khoản một danh sách riêng:
@@ -48,7 +54,11 @@ class FirestoreFavorites(
                 Log.w(TAG, "Không đọc được danh sách yêu thích", error)
                 return@addSnapshotListener
             }
-            if (listeningUid == uid) ids.value = snapshot?.documents.orEmpty().map { it.id }.toSet()
+            // Mới thả tim đứng đầu. Tim vừa bấm chưa lên máy chủ thì dùng giờ ước tính trên máy.
+            val newestFirst = snapshot?.documents.orEmpty()
+                .sortedByDescending { it.getTimestamp(ADDED_AT, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE) }
+                .map { it.id }
+            if (listeningUid == uid) ids.value = LinkedHashSet(newestFirst)
         }
     }
 
@@ -66,6 +76,17 @@ class FirestoreFavorites(
         }
     }
 
+    override suspend fun clearAll() {
+        val uid = auth.currentUser?.uid ?: throw NotSignedInException()
+        // Đọc thẳng từ máy chủ để không sót điểm nào chưa có trong bộ nhớ đệm.
+        val docs = collection(uid).get(Source.SERVER).awaitTask().documents
+        docs.chunked(MAX_BATCH).forEach { chunk ->
+            val batch = db.batch()
+            chunk.forEach { batch.delete(it.reference) }
+            batch.commit().awaitTask()
+        }
+    }
+
     private fun collection(uid: String) = db.collection(USERS).document(uid).collection(FAVORITES)
 
     private companion object {
@@ -75,5 +96,12 @@ class FirestoreFavorites(
         const val NAME = "name"
         const val ADDED_AT = "addedAt"
         const val MAX_NAME = 200
+        const val MAX_BATCH = 400 // một lần ghi hàng loạt của Firestore tối đa 500 thao tác
     }
+}
+
+/** Chờ Task của Firebase xong, lỗi thì ném ra. */
+private suspend fun <T> Task<T>.awaitTask(): T = suspendCancellableCoroutine { cont ->
+    addOnSuccessListener { if (cont.isActive) cont.resume(it) }
+    addOnFailureListener { if (cont.isActive) cont.resumeWithException(it) }
 }

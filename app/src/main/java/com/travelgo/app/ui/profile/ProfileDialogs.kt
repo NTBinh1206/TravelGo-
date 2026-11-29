@@ -37,6 +37,11 @@ fun LanguageDialog(onDismiss: () -> Unit) {
                     RadioButton(selected = true, onClick = null, colors = RadioButtonDefaults.colors(selectedColor = Blue))
                     Text("  Tiếng Việt", color = Navy, fontSize = 16.sp)
                 }
+                Spacer(Modifier.height(8.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(selected = false, onClick = null, enabled = false)
+                    Text("  English (sắp ra mắt)", color = Muted, fontSize = 16.sp)
+                }
                 Spacer(Modifier.height(12.dp))
                 Text(
                     "Phiên bản này mới có giao diện tiếng Việt. Tên địa điểm lấy theo OpenStreetMap nên có thể có tên tiếng Anh.",
@@ -66,7 +71,9 @@ val POLICY_SECTIONS = listOf(
     "Google Maps" to
         "Nút xem ảnh, đánh giá và dẫn đường mở ứng dụng Google Maps với tên và toạ độ địa điểm.",
     "Đăng xuất" to
-        "Đăng xuất sẽ thoát tài khoản trên máy này. Muốn xoá dữ liệu báo quán của bạn, liên hệ nhóm phát triển.",
+        "Đăng xuất sẽ thoát tài khoản trên máy này. Tài khoản Khách không đăng nhập lại được nên đăng xuất là xoá luôn tài khoản Khách.",
+    "Xoá tài khoản" to
+        "Vào Cá nhân → Xoá tài khoản để xoá vĩnh viễn tài khoản và danh sách yêu thích. Các lần báo quán đã gửi vẫn giữ để đếm đúng, chỉ còn mã uid ẩn danh, không còn gắn với tên hay email.",
 )
 
 /** Hộp chính sách quyền riêng tư, cuộn được. */
