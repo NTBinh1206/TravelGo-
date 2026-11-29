@@ -14,18 +14,25 @@ import kotlinx.coroutines.flow.asStateFlow
  *
  * - currentLocation: toạ độ, null nghĩa là chưa có vị trí (chưa cho quyền / chưa chọn).
  * - placeName: tên ngắn để hiển thị, ví dụ "Đà Nẵng".
+ * - isManual: true khi vị trí do người dùng tự chọn (tỉnh thành, điểm đến nổi bật), không phải GPS.
  */
 interface LocationProvider {
     val currentLocation: StateFlow<GeoPoint?>
     val placeName: StateFlow<String?>
 
-    /** Đặt vị trí bằng tay (ví dụ người dùng chọn tỉnh thành). */
+    /**
+     * Vị trí đang dùng là do người dùng tự chọn. Khi đó mở lại app KHÔNG lấy GPS ghi đè,
+     * chỉ đổi khi người dùng bấm "Dùng vị trí hiện tại" (gọi [refreshFromGps]).
+     */
+    val isManual: StateFlow<Boolean>
+
+    /** Đặt vị trí bằng tay (ví dụ người dùng chọn tỉnh thành). Sau đó [isManual] = true. */
     fun updateLocation(point: GeoPoint, placeName: String? = null)
 
     /** Đã được cấp quyền vị trí chưa. */
     fun hasPermission(): Boolean
 
-    /** Lấy vị trí GPS hiện tại. Chỉ gọi khi đã có quyền. */
+    /** Lấy vị trí GPS hiện tại và dùng nó (sau đó [isManual] = false). Chỉ gọi khi đã có quyền. */
     suspend fun refreshFromGps(): Result<GeoPoint>
 
     /**
@@ -34,6 +41,12 @@ interface LocationProvider {
      */
     suspend fun freshFix(): Result<GpsFix> = Result.failure(LocationUnavailableException())
 }
+
+/**
+ * Mở app có nên tự cập nhật GPS ngầm không: chỉ khi đã có quyền và người dùng không tự chọn vị trí khác
+ * (đang xem Đà Nẵng thì mở lại app vẫn là Đà Nẵng).
+ */
+fun LocationProvider.shouldRefreshOnStart(): Boolean = !isManual.value && hasPermission()
 
 /** Một lần đọc GPS. [mock] = true khi Android báo đây là vị trí giả (do app giả lập vị trí tạo ra). */
 data class GpsFix(val point: GeoPoint, val mock: Boolean = false)
@@ -45,17 +58,32 @@ class LocationUnavailableException : Exception("Không lấy được vị trí 
 class InMemoryLocationProvider : LocationProvider {
     private val _currentLocation = MutableStateFlow<GeoPoint?>(null)
     private val _placeName = MutableStateFlow<String?>(null)
+    private val _isManual = MutableStateFlow(false)
     override val currentLocation: StateFlow<GeoPoint?> = _currentLocation.asStateFlow()
     override val placeName: StateFlow<String?> = _placeName.asStateFlow()
+    override val isManual: StateFlow<Boolean> = _isManual.asStateFlow()
 
     override fun updateLocation(point: GeoPoint, placeName: String?) {
         _currentLocation.value = point
         _placeName.value = placeName
+        _isManual.value = true
     }
 
-    override fun hasPermission(): Boolean = false
+    /** Giả lập đã cấp quyền vị trí. */
+    var permission: Boolean = false
 
-    override suspend fun refreshFromGps(): Result<GeoPoint> = Result.failure(LocationUnavailableException())
+    override fun hasPermission(): Boolean = permission
+
+    /** Toạ độ GPS trả về cho [refreshFromGps]; null nghĩa là không lấy được vị trí. */
+    var gpsPoint: GeoPoint? = null
+
+    override suspend fun refreshFromGps(): Result<GeoPoint> {
+        val point = gpsPoint ?: return Result.failure(LocationUnavailableException())
+        _currentLocation.value = point
+        _placeName.value = "Vị trí của bạn"
+        _isManual.value = false
+        return Result.success(point)
+    }
 
     /** Kết quả GPS trả về cho [freshFix]; null nghĩa là không lấy được vị trí. */
     var fix: GpsFix? = null

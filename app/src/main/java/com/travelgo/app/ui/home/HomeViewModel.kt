@@ -3,6 +3,7 @@ package com.travelgo.app.ui.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.travelgo.app.data.location.LocationProvider
+import com.travelgo.app.data.location.isInVietnam
 import com.travelgo.app.data.model.GeoPoint
 import com.travelgo.app.data.place.ClosedReportRepository
 import com.travelgo.app.data.place.Place
@@ -28,12 +29,17 @@ private const val HOME_FOOD_COUNT = 10
 /** Mọi thứ màn Trang chủ cần để vẽ. */
 data class HomeUiState(
     val placeName: String? = null,
+    /** Vị trí do người dùng tự chọn (tỉnh thành, điểm đến nổi bật) chứ không phải GPS. */
+    val manualLocation: Boolean = false,
     val me: GeoPoint? = null,
     val featured: List<Place> = emptyList(),
     val nearby: LoadState<List<Place>> = LoadState.Loading,
     val food: LoadState<List<Place>> = LoadState.Loading,
     val flaggedFood: Set<String> = emptySet(), // quán gắn nhãn "có thể đã đóng cửa"
-)
+) {
+    /** Vị trí đang ở nước ngoài: bộ dữ liệu chỉ có Việt Nam nên hiện thẻ nhắc chọn tỉnh thành. */
+    val outsideVietnam: Boolean get() = me != null && !me.isInVietnam()
+}
 
 /** ViewModel màn 03 · Trang chủ: tên vị trí, điểm đến nổi bật, 10 điểm gần bạn, 10 quán ăn uống gần bạn. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -74,9 +80,19 @@ class HomeViewModel(
         } to flagged
     }
 
+    private val where = combine(location.placeName, location.isManual) { name, manual -> name to manual }
+
     val uiState: StateFlow<HomeUiState> =
-        combine(location.placeName, location.currentLocation, featured, nearby, food) { name, me, featuredList, nearbyState, (foodState, flagged) ->
-            HomeUiState(placeName = name, me = me, featured = featuredList, nearby = nearbyState, food = foodState, flaggedFood = flagged)
+        combine(where, location.currentLocation, featured, nearby, food) { (name, manual), me, featuredList, nearbyState, (foodState, flagged) ->
+            HomeUiState(
+                placeName = name,
+                manualLocation = manual,
+                me = me,
+                featured = featuredList,
+                nearby = nearbyState,
+                food = foodState,
+                flaggedFood = flagged,
+            )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 
     fun retry() {

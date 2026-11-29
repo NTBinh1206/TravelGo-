@@ -44,6 +44,34 @@ val vietnamProvinces: List<Province> = listOf(
     Province("Vĩnh Long", GeoPoint(10.2537, 105.9722)),
 )
 
+/**
+ * Các điểm xa trung tâm tỉnh nhưng vẫn thuộc Việt Nam (đảo xa, cực Bắc), để [isInVietnam] không nhận nhầm.
+ * Mỗi điểm chỉ tính bán kính nhỏ [FAR_POINT_RADIUS_KM] để không lấn sang nước láng giềng.
+ */
+private val farVietnamPoints = listOf(
+    GeoPoint(10.2270, 103.9670), // Phú Quốc
+    GeoPoint(8.6830, 106.6070),  // Côn Đảo
+    GeoPoint(23.3630, 105.3170), // Lũng Cú, Hà Giang
+)
+
+/** Bán kính quanh trung tâm một tỉnh thành vẫn tính là ở Việt Nam (km). */
+const val VIETNAM_RADIUS_KM = 150.0
+private const val FAR_POINT_RADIUS_KM = 60.0
+
+/**
+ * Điểm này có thuộc Việt Nam không, ước lượng: cách trung tâm một tỉnh thành dưới [VIETNAM_RADIUS_KM],
+ * gần một đảo xa / điểm cực Bắc ở trên, hoặc nằm trong vùng quần đảo Hoàng Sa, Trường Sa.
+ * Dùng để nhắc người dùng chọn tỉnh thành khi máy đang ở nước ngoài (máy ảo mặc định ở California),
+ * vì bộ dữ liệu của app chỉ có địa điểm ở Việt Nam. Vùng sát biên giới có thể sai lệch vài chục km.
+ */
+fun GeoPoint.isInVietnam(): Boolean {
+    val hoangSa = lat in 15.5..17.5 && lng in 110.8..113.0
+    val truongSa = lat in 6.0..12.0 && lng in 111.0..117.5
+    if (hoangSa || truongSa) return true
+    return vietnamProvinces.any { distanceKmTo(it.center) <= VIETNAM_RADIUS_KM } ||
+        farVietnamPoints.any { distanceKmTo(it) <= FAR_POINT_RADIUS_KM }
+}
+
 /** Bỏ dấu để tìm kiếm: "Đà Nẵng" → "da nang". */
 fun String.noAccent(): String =
     Normalizer.normalize(this, Normalizer.Form.NFD)

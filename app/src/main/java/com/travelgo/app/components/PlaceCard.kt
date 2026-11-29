@@ -89,12 +89,18 @@ fun PlaceImage(place: Place, modifier: Modifier = Modifier) {
         DishArt(place, modifier)
         return
     }
-    Box(modifier.background(BlueLight), contentAlignment = Alignment.Center) {
+    // Chưa có ảnh (hoặc ảnh đang tải): nền màu theo loại địa điểm, biểu tượng lớn ở giữa.
+    val color = categoryColor(place.category)
+    BoxWithConstraints(
+        modifier.background(Brush.linearGradient(listOf(color.copy(alpha = 0.16f), color.copy(alpha = 0.36f)))),
+        contentAlignment = Alignment.Center,
+    ) {
+        val side = minOf(maxWidth, maxHeight)
         Icon(
             categoryIcon(place.category),
             contentDescription = null,
-            tint = Blue.copy(alpha = 0.55f),
-            modifier = Modifier.size(30.dp),
+            tint = color.copy(alpha = 0.75f),
+            modifier = Modifier.size(side * 0.42f),
         )
         if (place.imageUrl.isNotBlank()) {
             AsyncImage(
@@ -105,6 +111,16 @@ fun PlaceImage(place: Place, modifier: Modifier = Modifier) {
             )
         }
     }
+}
+
+/** Màu nền ảnh thay thế theo loại địa điểm (biển xanh dương, núi / thiên nhiên xanh lá, văn hoá nâu đỏ…). */
+private fun categoryColor(category: String): Color = when (category) {
+    "bien" -> Color(0xFF1A73F0)
+    "nui" -> Color(0xFF3F7D4E)
+    "thien_nhien" -> Color(0xFF2E9E5B)
+    "van_hoa" -> Color(0xFFB0602A)
+    "thanh_pho" -> Color(0xFF5B5FC7)
+    else -> Color(0xFF6B7A99)
 }
 
 /**

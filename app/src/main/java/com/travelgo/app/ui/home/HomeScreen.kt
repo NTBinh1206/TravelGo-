@@ -52,6 +52,7 @@ import com.travelgo.app.R
 import com.travelgo.app.ui.common.EmptyActionButton
 import com.travelgo.app.ui.common.LoadStatus
 import com.travelgo.app.ui.common.NO_NEARBY_TEXT
+import com.travelgo.app.ui.common.OutsideVietnamCard
 import com.travelgo.app.ui.common.dataOrNull
 import com.travelgo.app.data.place.Place
 import com.travelgo.app.ui.food.FoodPlaceSheet
@@ -93,8 +94,9 @@ fun HomeScreen(
     ) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 20.dp)) {
-                Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).clickable(onClick = onChangeLocation)) {
-                    Text("Vị trí hiện tại", color = Muted, fontSize = 14.sp)
+                Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).clickable(onClickLabel = "Đổi vị trí", onClick = onChangeLocation)) {
+                    // Tự chọn tỉnh / thành phố thì ghi "Đang xem" để người dùng biết đây không phải GPS.
+                    Text(if (state.manualLocation) "Đang xem" else "Vị trí hiện tại", color = Muted, fontSize = 14.sp)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Outlined.LocationOn, contentDescription = null, tint = Blue, modifier = Modifier.size(22.dp))
                         Spacer(Modifier.width(6.dp))
@@ -123,6 +125,14 @@ fun HomeScreen(
                 onClick = onOpenSearch,
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp),
             )
+        }
+        if (state.outsideVietnam) {
+            item {
+                OutsideVietnamCard(
+                    onChooseProvince = onChangeLocation,
+                    modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp),
+                )
+            }
         }
         item {
             Banner(onClick = onOpenExplore, modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp))
@@ -221,7 +231,14 @@ fun HomeScreen(
             onDismissRequest = { showNotifications = false },
             containerColor = Color.White,
             title = { Text("Thông báo", color = Navy, fontWeight = FontWeight.Bold) },
-            text = { Text("Bạn chưa có thông báo nào.", color = Muted, fontSize = 15.sp) },
+            text = {
+                Text(
+                    "Bạn chưa có thông báo nào.\n\nSắp ra mắt: báo cho bạn khi một quán trong danh sách yêu thích " +
+                        "bị nhiều người báo đã đóng cửa.",
+                    color = Muted,
+                    fontSize = 15.sp,
+                )
+            },
             confirmButton = {
                 TextButton(onClick = { showNotifications = false }) { Text("Đóng", color = Blue) }
             },

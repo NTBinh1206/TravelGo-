@@ -28,6 +28,7 @@ fun CenterHeader(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     actionIcon: ImageVector? = null,
+    actionDescription: String? = null,
     onAction: () -> Unit = {},
 ) {
     Box(modifier = modifier.fillMaxWidth().height(64.dp).padding(horizontal = 20.dp)) {
@@ -47,7 +48,7 @@ fun CenterHeader(
         if (actionIcon != null) {
             CircleIconButton(
                 icon = actionIcon,
-                contentDescription = null,
+                contentDescription = actionDescription,
                 onClick = onAction,
                 modifier = Modifier.align(Alignment.CenterEnd),
             )
@@ -62,6 +63,7 @@ fun BackTitleHeader(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     actionIcon: ImageVector? = null,
+    actionDescription: String? = null,
     onAction: () -> Unit = {},
 ) {
     Row(
@@ -79,7 +81,7 @@ fun BackTitleHeader(
         Spacer(Modifier.width(14.dp))
         Text(title, color = Navy, fontSize = 23.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
         if (actionIcon != null) {
-            SquareIconButton(icon = actionIcon, contentDescription = null, onClick = onAction)
+            SquareIconButton(icon = actionIcon, contentDescription = actionDescription, onClick = onAction)
         }
     }
 }

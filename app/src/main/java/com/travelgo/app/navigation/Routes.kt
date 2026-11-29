@@ -12,6 +12,7 @@ object Routes {
     const val NEARBY = "nearby"                       // 07 Địa điểm gần bạn (Người 2)
     const val SMART_ROUTE = "smart_route/{placeIds}"  // 08 Lộ trình thông minh (Người 3)
     const val PLACE_DETAIL = "place/{placeId}"        // Chi tiết địa điểm (Người 2)
+    const val FAVORITES = "favorites"                 // Địa điểm yêu thích, mở từ Cá nhân
 
     const val ARG_PLACE_IDS = "placeIds"
     const val ARG_PLACE_ID = "placeId"

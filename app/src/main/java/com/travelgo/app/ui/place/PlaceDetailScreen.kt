@@ -22,7 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material.icons.outlined.Map
+import androidx.compose.material.icons.outlined.Directions
 import androidx.compose.material.icons.outlined.NearMe
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.CircularProgressIndicator
@@ -100,98 +100,117 @@ fun PlaceDetailScreen(
 @Composable
 private fun PlaceDetailContent(place: Place, ui: PlaceDetailUiState, onBack: () -> Unit) {
     val context = LocalContext.current
-    Column(
-        Modifier
-            .fillMaxSize()
-            .background(Background)
-            .verticalScroll(rememberScrollState()),
-    ) {
-        // Ảnh lớn phía trên, nút quay lại và nút tim nổi trên ảnh.
-        Box(Modifier.fillMaxWidth().height(300.dp)) {
-            PlaceImage(place, Modifier.fillMaxSize())
-            Row(
-                Modifier.fillMaxWidth().statusBarsPadding().padding(16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
+    Box(Modifier.fillMaxSize().background(Background)) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                // Chừa chỗ cho thanh nút cố định ở dưới, để dòng cuối không bị che.
+                .padding(bottom = 96.dp)
+                .navigationBarsPadding(),
+        ) {
+            // Ảnh lớn phía trên, nút quay lại và nút tim nổi trên ảnh.
+            Box(Modifier.fillMaxWidth().height(300.dp)) {
+                PlaceImage(place, Modifier.fillMaxSize())
+                Row(
+                    Modifier.fillMaxWidth().statusBarsPadding().padding(16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    BackButton(onBack)
+                    FavoriteButton(place = place, size = 44.dp, bordered = false)
+                }
+            }
+
+            // Phần nội dung kéo đè lên mép dưới ảnh, bo góc trên.
+            Column(
+                Modifier
+                    .offset(y = (-24).dp)
+                    .fillMaxWidth()
+                    .background(Background, RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+                    .padding(horizontal = 20.dp, vertical = 22.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                BackButton(onBack)
-                FavoriteButton(place = place, size = 44.dp, bordered = false)
+                Text(place.name, color = Navy, fontSize = 24.sp, fontWeight = FontWeight.Bold, lineHeight = 30.sp)
+
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (place.tagline.isNotBlank()) {
+                        Text(
+                            place.tagline,
+                            color = Blue, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier
+                                .background(BlueLight, RoundedCornerShape(50))
+                                .padding(horizontal = 10.dp, vertical = 4.dp),
+                        )
+                    }
+                    ScoreBadge(place.score)
+                }
+
+                if (place.address.isNotBlank()) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Outlined.LocationOn, contentDescription = null, tint = Muted, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(place.address, color = Muted, fontSize = 14.sp)
+                    }
+                }
+
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    InfoBox(Icons.Outlined.NearMe, "Cách bạn", ui.distanceKm?.let { formatKm(it) } ?: "—", Modifier.weight(1f))
+                    InfoBox(
+                        Icons.Outlined.Schedule, "Tham quan",
+                        if (place.stayMinutes > 0) "~" + formatDuration(place.stayMinutes) else "—",
+                        Modifier.weight(1f),
+                    )
+                    InfoBox(Icons.Outlined.Category, "Loại", categoryLabel(place.category), Modifier.weight(1f))
+                }
+
+                Text("Giới thiệu", color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
+                when {
+                    ui.loadingDescription -> Row(verticalAlignment = Alignment.CenterVertically) {
+                        CircularProgressIndicator(color = Blue, strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(10.dp))
+                        Text("Đang tải giới thiệu từ Wikipedia…", color = Muted, fontSize = 14.sp)
+                    }
+                    ui.description != null -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(ui.description, color = Navy, fontSize = 15.sp, lineHeight = 22.sp)
+                        Text("Nguồn: Wikipedia", color = Muted, fontSize = 12.sp)
+                    }
+                    else -> Text(
+                        "Chưa có phần giới thiệu cho địa điểm này. Bạn có thể xem thêm ảnh và đánh giá trên Google Maps.",
+                        color = Muted, fontSize = 14.sp, lineHeight = 20.sp,
+                    )
+                }
+
+                // Nói rõ "độ nổi bật" là gì để người xem không tưởng là điểm đánh giá của người dùng.
+                Text(
+                    "Độ nổi bật ${"%.1f".format(place.score)}/5 do TravelGo tính từ dữ liệu OpenStreetMap " +
+                        "(có bài Wikipedia, là di tích, cảnh quan…), không phải đánh giá của người dùng.",
+                    color = Muted, fontSize = 12.sp, lineHeight = 17.sp,
+                )
             }
         }
 
-        // Phần nội dung kéo đè lên mép dưới ảnh, bo góc trên.
-        Column(
+        // Thanh nút luôn hiện ở đáy màn, nằm trên thanh điều hướng / thanh cử chỉ của Android,
+        // nên không phải cuộn xuống cuối mới thấy "Chỉ đường".
+        Row(
             Modifier
-                .offset(y = (-24).dp)
+                .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .background(Background, RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
-                .padding(horizontal = 20.dp, vertical = 22.dp)
-                .navigationBarsPadding(),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+                .background(Color.White)
+                .navigationBarsPadding()
+                .padding(horizontal = 20.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(place.name, color = Navy, fontSize = 24.sp, fontWeight = FontWeight.Bold, lineHeight = 30.sp)
-
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (place.tagline.isNotBlank()) {
-                    Text(
-                        place.tagline,
-                        color = Blue, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier
-                            .background(BlueLight, RoundedCornerShape(50))
-                            .padding(horizontal = 10.dp, vertical = 4.dp),
-                    )
-                }
-                ScoreBadge(place.score)
-            }
-
-            if (place.address.isNotBlank()) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Outlined.LocationOn, contentDescription = null, tint = Muted, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(place.address, color = Muted, fontSize = 14.sp)
-                }
-            }
-
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                InfoBox(Icons.Outlined.NearMe, "Cách bạn", ui.distanceKm?.let { formatKm(it) } ?: "—", Modifier.weight(1f))
-                InfoBox(
-                    Icons.Outlined.Schedule, "Tham quan",
-                    if (place.stayMinutes > 0) "~" + formatDuration(place.stayMinutes) else "—",
-                    Modifier.weight(1f),
-                )
-                InfoBox(Icons.Outlined.Category, "Loại", categoryLabel(place.category), Modifier.weight(1f))
-            }
-
-            Text("Giới thiệu", color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
-            when {
-                ui.loadingDescription -> Row(verticalAlignment = Alignment.CenterVertically) {
-                    CircularProgressIndicator(color = Blue, strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(10.dp))
-                    Text("Đang tải giới thiệu từ Wikipedia…", color = Muted, fontSize = 14.sp)
-                }
-                ui.description != null -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(ui.description, color = Navy, fontSize = 15.sp, lineHeight = 22.sp)
-                    Text("Nguồn: Wikipedia", color = Muted, fontSize = 12.sp)
-                }
-                else -> Text(
-                    "Chưa có phần giới thiệu cho địa điểm này. Bạn có thể xem thêm ảnh và đánh giá trên Google Maps.",
-                    color = Muted, fontSize = 14.sp, lineHeight = 20.sp,
-                )
-            }
-
-            // Nói rõ "độ nổi bật" là gì để người xem không tưởng là điểm đánh giá của người dùng.
-            Text(
-                "Độ nổi bật ${"%.1f".format(place.score)}/5 do TravelGo tính từ dữ liệu OpenStreetMap " +
-                    "(có bài Wikipedia, là di tích, cảnh quan…), không phải đánh giá của người dùng.",
-                color = Muted, fontSize = 12.sp, lineHeight = 17.sp,
-            )
-
-            Spacer(Modifier.height(2.dp))
-            PrimaryButton(
-                text = "Xem trên Google Maps",
-                icon = Icons.Outlined.Map,
+            SecondaryButton(
+                text = "Google Maps",
                 onClick = { openPlaceInGoogleMaps(context, place) },
+                modifier = Modifier.weight(1f),
             )
-            SecondaryButton(text = "Chỉ đường", onClick = { openDirectionsInGoogleMaps(context, place, from = ui.myLocation) })
+            PrimaryButton(
+                text = "Chỉ đường",
+                icon = Icons.Outlined.Directions,
+                onClick = { openDirectionsInGoogleMaps(context, place, from = ui.myLocation) },
+                modifier = Modifier.weight(1f),
+            )
         }
     }
 }

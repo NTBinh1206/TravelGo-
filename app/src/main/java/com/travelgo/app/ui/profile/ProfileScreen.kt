@@ -1,5 +1,12 @@
 package com.travelgo.app.ui.profile
 
+import android.widget.Toast
+import androidx.compose.material.icons.outlined.DeleteForever
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -57,6 +64,7 @@ import com.travelgo.app.ui.theme.Navy
 @Composable
 fun ProfileScreen(
     onLogout: () -> Unit,
+    onOpenFavorites: () -> Unit,
     viewModel: ProfileViewModel = viewModel { ProfileViewModel() },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -64,8 +72,17 @@ fun ProfileScreen(
     val context = LocalContext.current
     var showLanguage by remember { mutableStateOf(false) }
     var showPolicy by remember { mutableStateOf(false) }
+    var confirmGuestSignOut by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
+    val favoriteCount by viewModel.favoriteCount.collectAsStateWithLifecycle()
     LaunchedEffect(state.signedOut) {
         if (state.signedOut) onLogout()
+    }
+    LaunchedEffect(state.message) {
+        state.message?.let {
+            Toast.makeText(context, it, Toast.LENGTH_LONG).show()
+            viewModel.messageShown()
+        }
     }
     val name = user?.name ?: "Khách"
     val email = user?.email.orEmpty()
@@ -128,6 +145,13 @@ fun ProfileScreen(
 
         val groupShape = RoundedCornerShape(20.dp)
         Column(Modifier.fillMaxWidth().softShadow(groupShape).background(Color.White, groupShape).clip(groupShape)) {
+            SettingRow(
+                Icons.Outlined.FavoriteBorder,
+                "Địa điểm yêu thích",
+                trailingText = if (favoriteCount > 0) "$favoriteCount" else null,
+                onClick = onOpenFavorites,
+            )
+            HorizontalDivider(color = Border, modifier = Modifier.padding(horizontal = 16.dp))
             SettingRow(Icons.Outlined.Translate, "Ngôn ngữ", trailingText = "Tiếng Việt", onClick = { showLanguage = true })
             HorizontalDivider(color = Border, modifier = Modifier.padding(horizontal = 16.dp))
             SettingRow(Icons.Outlined.VerifiedUser, "Chính sách", onClick = { showPolicy = true })
@@ -138,14 +162,83 @@ fun ProfileScreen(
                 Icons.AutoMirrored.Outlined.Logout,
                 "Đăng xuất",
                 danger = true,
-                onClick = { viewModel.signOut(context) },
+                enabled = !state.busy,
+                onClick = { if (viewModel.isGuest) confirmGuestSignOut = true else viewModel.signOut(context) },
             )
+            if (user != null) {
+                HorizontalDivider(color = Border, modifier = Modifier.padding(horizontal = 16.dp))
+                SettingRow(
+                    Icons.Outlined.DeleteForever,
+                    "Xoá tài khoản",
+                    danger = true,
+                    enabled = !state.busy,
+                    onClick = { confirmDelete = true },
+                )
+            }
+        }
+        if (state.busy) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(top = 14.dp).align(Alignment.CenterHorizontally),
+            ) {
+                CircularProgressIndicator(color = Blue, strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(10.dp))
+                Text("Đang xử lý…", color = Muted, fontSize = 14.sp)
+            }
         }
         Spacer(Modifier.height(24.dp))
     }
 
     if (showLanguage) LanguageDialog(onDismiss = { showLanguage = false })
     if (showPolicy) PolicyDialog(onDismiss = { showPolicy = false })
+    if (confirmGuestSignOut) {
+        ConfirmDialog(
+            title = "Đăng xuất khỏi chế độ Khách?",
+            text = "Tài khoản Khách không đăng nhập lại được. Đăng xuất sẽ xoá tài khoản này" +
+                (if (favoriteCount > 0) " và $favoriteCount địa điểm yêu thích" else "") +
+                ". Muốn giữ lại, hãy đăng nhập bằng Google.",
+            confirmText = "Đăng xuất",
+            onConfirm = {
+                confirmGuestSignOut = false
+                viewModel.signOut(context)
+            },
+            onDismiss = { confirmGuestSignOut = false },
+        )
+    }
+    if (confirmDelete) {
+        ConfirmDialog(
+            title = "Xoá tài khoản?",
+            text = "Tài khoản và danh sách địa điểm yêu thích sẽ bị xoá vĩnh viễn, không khôi phục được. " +
+                "Các lần báo quán đã gửi vẫn giữ để đếm đúng, chỉ còn mã ẩn danh, không còn gắn với tên hay email của bạn.",
+            confirmText = "Xoá vĩnh viễn",
+            onConfirm = {
+                confirmDelete = false
+                viewModel.deleteAccount(context)
+            },
+            onDismiss = { confirmDelete = false },
+        )
+    }
+}
+
+/** Hộp thoại hỏi lại trước thao tác không hoàn tác được; nút xác nhận màu đỏ. */
+@Composable
+private fun ConfirmDialog(
+    title: String,
+    text: String,
+    confirmText: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Color.White,
+        title = { Text(title, color = Navy, fontWeight = FontWeight.Bold) },
+        text = { Text(text, color = Muted, fontSize = 15.sp) },
+        confirmButton = {
+            TextButton(onClick = onConfirm) { Text(confirmText, color = Danger, fontWeight = FontWeight.SemiBold) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Huỷ", color = Blue) } },
+    )
 }
 
 @Composable
@@ -155,10 +248,15 @@ private fun SettingRow(
     onClick: () -> Unit,
     trailingText: String? = null,
     danger: Boolean = false,
+    enabled: Boolean = true,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 16.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(enabled = enabled, onClick = onClick)
+            .alpha(if (enabled) 1f else 0.5f)
+            .padding(horizontal = 16.dp, vertical = 16.dp),
     ) {
         Box(
             contentAlignment = Alignment.Center,
