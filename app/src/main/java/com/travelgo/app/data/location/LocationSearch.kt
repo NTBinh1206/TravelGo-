@@ -41,8 +41,20 @@ val oldProvinces: List<OldProvince> = listOf(
     OldProvince("Kiên Giang", "An Giang", GeoPoint(10.0107, 105.0833)),
 )
 
-/** Thành phố, thị xã trong bộ dữ liệu (dòng isTown của places_vn.tsv). */
-data class Town(val name: String, val center: GeoPoint, val score: Double = 3.0, val tagline: String = "Thành phố")
+/**
+ * Thành phố, thị xã trong bộ dữ liệu (dòng isTown của places_vn.tsv).
+ * [plain] (tên bỏ dấu) và [bare] (bỏ thêm chữ Phường, Xã...) tính sẵn một lần khi tạo,
+ * để mỗi lần gõ chỉ còn so chuỗi, không phải bỏ dấu lại 1.829 tên.
+ */
+data class Town(
+    val name: String,
+    val center: GeoPoint,
+    val score: Double = 3.0,
+    val tagline: String = "Thành phố",
+    val plain: String = name.noAccent(),
+) {
+    val bare: String = plain.replace(TOWN_PREFIX, "")
+}
 
 /** Một dòng trong danh sách của màn Chọn vị trí. [subtitle] rỗng với 34 tỉnh thành. */
 data class LocationOption(val name: String, val center: GeoPoint, val subtitle: String = "") {
@@ -51,6 +63,10 @@ data class LocationOption(val name: String, val center: GeoPoint, val subtitle: 
 
 private val TOWN_PREFIX = Regex("^(thanh pho|tp\\.?|thi xa|thi tran|phuong|xa)\\s+")
 private const val SAME_PLACE_KM = 10.0
+
+/** Tên bỏ dấu của 34 tỉnh và các tỉnh cũ, tính một lần. */
+private val provincePlain: List<Pair<Province, String>> by lazy { vietnamProvinces.map { it to it.name.noAccent() } }
+private val oldPlain: List<Pair<OldProvince, String>> by lazy { oldProvinces.map { it to it.name.noAccent() } }
 
 /**
  * Tìm vị trí cho màn Chọn vị trí, giống searchLocations() của bản web:
@@ -61,39 +77,36 @@ private const val SAME_PLACE_KM = 10.0
  */
 fun searchLocations(query: String, towns: List<Town>, maxTowns: Int = 8): List<LocationOption> {
     val q = query.trim().noAccent().replace(TOWN_PREFIX, "")
-    val provinces = vietnamProvinces
-        .filter { q.isEmpty() || it.name.noAccent().contains(q) }
-        .map { LocationOption(it.name, it.center) }
+    val provinceHits = provincePlain.filter { q.isEmpty() || it.second.contains(q) }
+    val provinces = provinceHits.map { LocationOption(it.first.name, it.first.center) }
     if (q.length < 2) return provinces
 
-    val old = oldProvinces
-        .filter { it.name.noAccent().contains(q) }
-        .map { LocationOption(it.name, it.center, "Tỉnh cũ, nay thuộc ${it.now}") }
+    val oldHits = oldPlain.filter { it.second.contains(q) }
+    val old = oldHits.map { (o, _) -> LocationOption(o.name, o.center, "Tỉnh cũ, nay thuộc ${o.now}") }
 
-    class Hit(val town: Town, val rank: Int, val bare: String, val isWard: Boolean)
+    class Hit(val town: Town, val rank: Int)
     val hits = towns.mapNotNull { t ->
-        val full = t.name.noAccent()
-        val bare = full.replace(TOWN_PREFIX, "")
         val rank = when {
-            bare == q -> 0
-            bare.startsWith(q) -> 1
-            full.contains(q) -> 2
+            t.bare == q -> 0
+            t.bare.startsWith(q) -> 1
+            t.plain.contains(q) -> 2
             else -> return@mapNotNull null
         }
-        Hit(t, rank, bare, bare != full)
+        Hit(t, rank)
     }.sortedWith(
-        compareBy<Hit>({ it.rank }, { it.isWard }, { -it.town.score }, { it.town.name.length }),
+        compareBy<Hit>({ it.rank }, { it.town.bare != it.town.plain }, { -it.town.score }, { it.town.name.length }),
     )
 
+    // Đã liệt kê (tên bỏ dấu, toạ độ): để bỏ thành phố trùng tên ở gần đó.
+    val taken = ArrayList<Pair<String, GeoPoint>>()
+    provinceHits.forEach { taken += it.second to it.first.center }
+    oldHits.forEach { taken += it.second to it.first.center }
     val out = ArrayList<LocationOption>()
-    val taken = provinces + old
     for (h in hits) {
-        val dup = (taken + out).any {
-            it.name.noAccent().replace(TOWN_PREFIX, "") == h.bare &&
-                it.center.distanceKmTo(h.town.center) < SAME_PLACE_KM
-        }
+        val dup = taken.any { it.first == h.town.bare && it.second.distanceKmTo(h.town.center) < SAME_PLACE_KM }
         if (dup) continue
         out += LocationOption(h.town.name, h.town.center, h.town.tagline.ifBlank { "Thành phố" })
+        taken += h.town.bare to h.town.center
         if (out.size >= maxTowns) break
     }
     return provinces + old + out
