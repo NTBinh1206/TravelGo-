@@ -1,9 +1,9 @@
 package com.travelgo.app.ui.auth
 
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.travelgo.app.data.location.LocationOption
@@ -12,8 +12,11 @@ import com.travelgo.app.data.location.Town
 import com.travelgo.app.data.location.searchLocations
 import com.travelgo.app.data.place.PlaceRepository
 import com.travelgo.app.di.AppContainer
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * ViewModel màn Chọn vị trí (Người 1): tìm không dấu trong 34 tỉnh thành, tên tỉnh cũ
@@ -32,8 +35,12 @@ class LocationPickerViewModel(
     /** Thành phố, thị xã đọc từ bộ dữ liệu ở nền. Chưa đọc xong thì vẫn tìm được 34 tỉnh thành. */
     private var towns by mutableStateOf<List<Town>>(emptyList())
 
-    /** Kết quả theo [query]: tỉnh thành, tỉnh cũ, rồi thành phố, thị xã. Ô trống thì là 34 tỉnh thành. */
-    val options: List<LocationOption> by derivedStateOf { searchLocations(query, towns) }
+    /**
+     * Kết quả theo [query]: tỉnh thành, tỉnh cũ, rồi thành phố, thị xã. Ô trống thì là 34 tỉnh thành.
+     * Tính ở luồng nền (Dispatchers.Default) mỗi khi gõ, để giao diện không bị khựng (lỗi ANR trên máy ảo).
+     */
+    var options by mutableStateOf(searchLocations("", emptyList()))
+        private set
 
     /** Tên vị trí đang chọn, để đánh dấu trong danh sách. */
     val currentName: StateFlow<String?> = location.placeName
@@ -41,6 +48,12 @@ class LocationPickerViewModel(
     init {
         viewModelScope.launch {
             towns = runCatching { places.getTowns() }.getOrDefault(emptyList())
+        }
+        viewModelScope.launch {
+            // Gõ nhanh thì bỏ lượt tính cũ, chỉ lấy kết quả của chữ mới nhất.
+            snapshotFlow { query to towns }.collectLatest { (q, t) ->
+                options = withContext(Dispatchers.Default) { searchLocations(q, t) }
+            }
         }
     }
 

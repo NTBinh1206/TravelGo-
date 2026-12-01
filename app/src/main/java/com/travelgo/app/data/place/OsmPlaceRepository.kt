@@ -238,8 +238,13 @@ class OsmPlaceRepository(
 
     // ---------------- Chi tiết địa điểm ----------------
 
-    override suspend fun getTowns(): List<Town> =
-        dataset.all().filter { it.isTown }.map { Town(it.name, GeoPoint(it.lat, it.lng), it.score, it.tagline) }
+    @Volatile private var towns: List<Town>? = null
+
+    /** Đọc một lần, chạy nền (bỏ dấu sẵn 1.829 tên), các lần sau dùng lại. */
+    override suspend fun getTowns(): List<Town> = towns ?: withContext(Dispatchers.Default) {
+        dataset.all().filter { it.isTown }
+            .map { Town(it.name, GeoPoint(it.lat, it.lng), it.score, it.tagline, plain = it.plainName) }
+    }.also { towns = it }
 
     override suspend fun getWikiInfo(placeId: String): WikiInfo? {
         // Đã có đoạn giới thiệu (tải lúc hiện danh sách) thì dùng luôn, không hỏi lại Wikipedia.

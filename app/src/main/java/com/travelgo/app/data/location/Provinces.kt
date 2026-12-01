@@ -72,9 +72,11 @@ fun GeoPoint.isInVietnam(): Boolean {
         farVietnamPoints.any { distanceKmTo(it) <= FAR_POINT_RADIUS_KM }
 }
 
-/** Bỏ dấu để tìm kiếm: "Đà Nẵng" → "da nang". */
+private val COMBINING_MARKS = Regex("\\p{Mn}+")
+
+/** Bỏ dấu để tìm kiếm: "Đà Nẵng" → "da nang". Regex tạo sẵn một lần, vì hàm này được gọi rất nhiều lần. */
 fun String.noAccent(): String =
     Normalizer.normalize(this, Normalizer.Form.NFD)
-        .replace(Regex("\\p{Mn}+"), "")
+        .replace(COMBINING_MARKS, "")
         .replace('đ', 'd').replace('Đ', 'D')
         .lowercase()
