@@ -428,6 +428,11 @@ screens.home = async () => {
         ? `<div class="notice"><h3>${icon("plusSquare")}Cài TravelGo lên iPhone</h3><p>Thêm vào Màn hình chính để mở toàn màn hình như app.</p><div class="row"><button class="btn primary" data-install>Xem cách cài</button><button class="link" data-hide-install>Để sau</button></div></div>`
         : ""
     }
+    <a class="route-card" href="#/nearby">
+      <span class="route-ic">${icon("nav", true)}</span>
+      <span class="grow"><b>Lộ trình thông minh</b><span>Chọn 2 đến 5 điểm gần bạn, TravelGo tự xếp thứ tự đi ngắn nhất</span></span>
+      ${icon("right")}
+    </a>
     <a class="banner" href="#/explore" style="display:block;background-image:url(img/banner.jpg)"><div><small>Hành trình mùa hè</small><h3>Khám phá Việt Nam</h3><div>Vẻ đẹp bất tận, ngay trong tầm tay.</div><span class="cta">Khám phá ngay</span></div></a>
     <div class="section-head"><h2>Điểm đến nổi bật</h2><a class="link" href="#/explore">Xem tất cả</a></div>
     <div class="hscroll" data-featured>${FEATURED.map((p) => tile(p, "Nổi bật")).join("")}</div>
@@ -542,7 +547,8 @@ screens.explore = async (params) => {
     return;
   }
   const render = () => {
-    content.innerHTML = `<p class="pad muted small" style="margin:12px 0 8px">${list.length} ${cat === "food" ? "quán trong 2 km" : "địa điểm trong 25 km"} quanh ${state.location?.manual ? esc(state.location.name) : "bạn"}</p><div class="list">${list.map((p) => rowCard(p)).join("")}</div>`;
+    content.innerHTML = `${cat === "food" ? "" : `<a class="route-card compact" href="#/nearby"><span class="route-ic">${icon("nav", true)}</span><span class="grow"><b>Tạo lộ trình từ các điểm này</b></span>${icon("right")}</a>`}
+      <p class="pad muted small" style="margin:12px 0 8px">${list.length} ${cat === "food" ? "quán trong 2 km" : "địa điểm trong 25 km"} quanh ${state.location?.manual ? esc(state.location.name) : "bạn"}</p><div class="list">${list.map((p) => rowCard(p)).join("")}</div>`;
     bindOpen(content, list);
   };
   render();
@@ -638,8 +644,8 @@ screens.place = async (params, id) => {
 screens.nearby = async () => {
   tabs.hidden = true;
   app.innerHTML = `<section class="screen no-tabs" style="padding-bottom:calc(var(--safe-bottom) + 96px)">
-    <div class="header"><button class="circle-btn" data-back aria-label="Quay lại">${icon("back")}</button><h1>Gần bạn</h1><span class="spacer"></span></div>
-    <p class="pad muted" style="margin-top:0">Chọn từ 2 đến ${MAX_PLACES} điểm, TravelGo tự xếp thứ tự đi ngắn nhất.</p>
+    <div class="header"><button class="circle-btn" data-back aria-label="Quay lại">${icon("back")}</button><h1>Chọn điểm cho lộ trình</h1><span class="spacer"></span></div>
+    <p class="pad muted" style="margin-top:0">Đã chọn sẵn ${MAX_PLACES} điểm gần nhất. Bấm để bỏ hoặc thêm (2 đến ${MAX_PLACES} điểm), rồi bấm Tạo lộ trình.</p>
     <div data-list>${statusBox("loading")}</div>
   </section>
   <div class="actionbar"><button class="btn primary" data-go disabled>${icon("nav")}Tạo lộ trình</button></div>`;
@@ -862,7 +868,9 @@ screens.favorites = async () => {
     return;
   }
   const missing = ids.length - list.length;
-  el.innerHTML = `<p class="pad muted small" style="margin:0 0 10px">${list.length} địa điểm đã lưu</p><div class="list">${list.map((p) => rowCard(p)).join("")}</div>
+  const sights = list.filter((p) => !p.isFood).sort((a, b) => distanceKm(a, me()) - distanceKm(b, me())).slice(0, MAX_PLACES);
+  el.innerHTML = `${sights.length >= 2 ? `<a class="route-card compact" style="margin-top:0" href="#/route?ids=${encodeURIComponent(sights.map((p) => p.id).join(","))}"><span class="route-ic">${icon("nav", true)}</span><span class="grow"><b>Tạo lộ trình từ ${sights.length} điểm đã lưu</b><span>${list.length > sights.length ? `Lấy ${sights.length} điểm gần bạn nhất` : "Tự xếp thứ tự đi ngắn nhất"}</span></span>${icon("right")}</a>` : ""}
+    <p class="pad muted small" style="margin:12px 0 10px">${list.length} địa điểm đã lưu</p><div class="list">${list.map((p) => rowCard(p)).join("")}</div>
     ${missing ? `<p class="pad muted small">Còn ${missing} địa điểm lưu từ app Android chưa có trong bộ dữ liệu web.</p>` : ""}`;
   bindOpen(el, list);
   loadWiki(list).then(() => {
