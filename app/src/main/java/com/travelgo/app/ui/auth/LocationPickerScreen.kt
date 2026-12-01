@@ -78,7 +78,7 @@ fun LocationPickerScreen(
         if (result == GpsResult.Success) onPicked()
     }
 
-    val list = viewModel.provinces
+    val list = viewModel.options
 
     Column(Modifier.fillMaxSize().background(Background).statusBarsPadding()) {
         CenterHeader(title = "Chọn vị trí", onBack = onBack)
@@ -130,7 +130,7 @@ fun LocationPickerScreen(
                 value = query,
                 onValueChange = viewModel::onQueryChange,
                 singleLine = true,
-                placeholder = { Text("Tìm tỉnh, thành phố", color = Muted) },
+                placeholder = { Text("Tìm tỉnh, thành phố, thị xã", color = Muted) },
                 leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null, tint = Muted) },
                 shape = RoundedCornerShape(16.dp),
                 colors = OutlinedTextFieldDefaults.colors(
@@ -158,17 +158,17 @@ fun LocationPickerScreen(
         ) {
             if (list.isEmpty()) {
                 item {
-                    Text("Không tìm thấy tỉnh thành phù hợp", color = Muted, modifier = Modifier.padding(16.dp))
+                    Text("Không tìm thấy “${query.trim()}”. Thử gõ tên tỉnh thành hoặc thành phố khác.", color = Muted, modifier = Modifier.padding(16.dp))
                 }
             }
-            items(list, key = { it.name }) { province ->
-                val selected = province.name == currentName
+            items(list, key = { it.key }) { option ->
+                val selected = option.name == currentName
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable {
-                            viewModel.pick(province)
+                            viewModel.pick(option)
                             onPicked()
                         }
                         .padding(horizontal = 16.dp, vertical = 14.dp),
@@ -180,13 +180,17 @@ fun LocationPickerScreen(
                         modifier = Modifier.size(20.dp),
                     )
                     Spacer(Modifier.width(12.dp))
-                    Text(
-                        province.name,
-                        color = if (selected) Blue else Navy,
-                        fontSize = 16.sp,
-                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                        modifier = Modifier.weight(1f),
-                    )
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            option.name,
+                            color = if (selected) Blue else Navy,
+                            fontSize = 16.sp,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                        )
+                        if (option.subtitle.isNotEmpty()) {
+                            Text(option.subtitle, color = Muted, fontSize = 13.sp)
+                        }
+                    }
                     if (selected) Icon(Icons.Outlined.Check, contentDescription = "Đang chọn", tint = Blue)
                 }
                 HorizontalDivider(color = Border.copy(alpha = 0.6f), modifier = Modifier.padding(horizontal = 16.dp))
