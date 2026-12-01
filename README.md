@@ -2,6 +2,8 @@
 
 Đồ án môn Lập trình thiết bị di động (UTH). Ứng dụng Android lấy vị trí người dùng, gợi ý điểm du lịch và quán ăn uống xung quanh, rồi sắp xếp lộ trình tối ưu qua tối đa 5 điểm.
 
+**Dùng trên iPhone:** mở bản web `docs/app` (GitHub Pages, đường dẫn `…/TravelGo-/app/`) bằng Safari → Chia sẻ → Thêm vào MH chính. Bản web dùng cùng bộ dữ liệu, cùng thuật toán lộ trình và cùng Firebase với app Android.
+
 **Tải bản cài (APK):** [Releases](https://github.com/NTBinh1206/TravelGo-/releases/latest) → tải file `.apk` ở mục Assets → mở trên điện thoại Android 7.0 trở lên, cho phép "Cài ứng dụng không rõ nguồn gốc".
 
 ## Chức năng
@@ -20,6 +22,15 @@
 - Báo quán đã đóng cửa (Cloud Firestore): ẩn với người báo; đủ tài khoản Google báo (từ 2, quán nhiều người xem cần tới 5) thì quán được gắn nhãn "Có thể đã đóng cửa"; nút "Quán vẫn mở cửa"; tuỳ chọn gửi ghi chú lên OpenStreetMap.
 - Chống báo sai: phải đứng cách quán dưới 200 m (GPS thật, không nhận vị trí giả), tài khoản dùng app từ 1 ngày, tối đa 5 lần báo hoặc xác nhận trong 24 giờ. Tuổi tài khoản và số lượt do luật Firestore kiểm tra trên máy chủ.
 - Lộ trình thông minh: tối đa 5 điểm, 3 chế độ (ngắn nhất, khứ hồi, ưu tiên điểm hay), quãng đường và thời gian theo đường bộ (OSRM), bản đồ osmdroid, mở Google Maps để dẫn đường.
+
+## Bản web cho iPhone (`docs/app`)
+
+- HTML, CSS, JavaScript thuần (ES module), không cần build. Có manifest và service worker nên thêm được vào Màn hình chính của iPhone, mở toàn màn hình như app.
+- Logic chép từ bản Android: `js/route.js` (RouteFinder, OSRM), `js/data.js` (lọc Gần bạn, quán ăn trong 2 km, tìm không dấu, Wikipedia), `js/geo.js` (tỉnh thành, vị trí ngoài Việt Nam, thời gian tham quan). Dữ liệu là đúng hai file `places_vn.tsv`, `food_vn.tsv` của app.
+- Bản đồ: Leaflet + ô bản đồ OpenStreetMap.
+- Đăng nhập, yêu thích: điền cấu hình ứng dụng web của Firebase vào `js/config.js` thì có đăng nhập Google, Khách và yêu thích đồng bộ với app Android (cùng `users/{uid}/favorites`). Để trống thì chạy chế độ trên máy (Khách, yêu thích lưu trong trình duyệt). Nhớ thêm tên miền GitHub Pages vào Firebase Console → Authentication → Settings → Authorized domains.
+- Chưa có trên bản web: báo quán đã đóng cửa (cần GPS liên tục và luật chống báo sai, vẫn chỉ có trên Android).
+- Kiểm thử: `node --test web-tests/logic.test.mjs` (13 ca, chép từ unit test của bản Android).
 
 ## Công nghệ
 
