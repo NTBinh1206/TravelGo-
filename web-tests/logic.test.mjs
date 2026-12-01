@@ -127,3 +127,18 @@ test("đọc bộ dữ liệu: gần Đà Nẵng có điểm, quán trong 2 km, 
   const found = await data.searchPlaces("da nang", dn);
   assert.equal(found[0].name, "Đà Nẵng");
 });
+
+test("Chọn vị trí: tìm được thành phố, tên tỉnh cũ và bỏ trùng", async () => {
+  const { searchLocations } = await import("../docs/app/js/geo.js");
+  const towns = (await data.loadPlaces()).filter((x) => x.isTown);
+  const pt = searchLocations("phan thiet", towns);
+  assert.equal(pt.towns[0].name, "Phan Thiết");
+  assert.equal(pt.towns.filter((t) => t.name.includes("Phan Thiết")).length, 1, "Phường Phan Thiết gần đó bị gộp");
+  const bt = searchLocations("Bình Thuận", towns);
+  assert.deepEqual(bt.old.map((o) => o.now), ["Lâm Đồng"]);
+  const ha = searchLocations("hoi an", towns);
+  assert.ok(Math.abs(ha.towns[0].lat - 15.88) < 0.05, "Hội An (Đà Nẵng) đứng trước Hội An (An Giang)");
+  assert.equal(searchLocations("Đà Nẵng", towns).provinces[0].name, "Đà Nẵng");
+  assert.equal(searchLocations("da nang", towns).towns.length, 0, "không lặp lại tên tỉnh");
+  assert.equal(searchLocations("", towns).provinces.length, 34);
+});

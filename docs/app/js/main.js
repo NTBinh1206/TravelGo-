@@ -1,10 +1,10 @@
 // TravelGo bản web cho iPhone (và mọi trình duyệt): cùng dữ liệu, cùng thuật toán, cùng Firebase với app Android.
 import {
   distanceKm, formatKm, formatDuration, PROVINCES, isInVietnam, categoryLabel, CATEGORY_COLOR,
-  mapsSearchUrl, mapsDirectionsUrl, mapsRouteUrl, plain,
+  mapsSearchUrl, mapsDirectionsUrl, mapsRouteUrl, plain, searchLocations,
 } from "./geo.js";
 import {
-  FEATURED, ensureLoaded, nearbyPlaces, foodNear, searchPlaces, loadWiki, wikiOf, placeById, loadFoods,
+  FEATURED, ensureLoaded, nearbyPlaces, foodNear, searchPlaces, loadWiki, wikiOf, placeById, loadFoods, loadPlaces,
 } from "./data.js";
 import { MODES, MAX_PLACES, findBestRoute, evaluateRoute, fetchTravelTable, fetchPath } from "./route.js";
 import * as store from "./store.js";
@@ -372,20 +372,38 @@ screens.picker = async (params) => {
     <div class="header">${state.location ? `<button class="circle-btn" data-back aria-label="Quay lại">${icon("back")}</button>` : '<span class="spacer"></span>'}<h1>Chọn vị trí</h1><span class="spacer"></span></div>
     ${why ? `<div class="notice" style="margin-top:0;background:var(--danger-light)"><p style="margin:0;color:var(--navy)">${esc(why)}</p></div>` : ""}
     <div class="pad" style="margin-top:12px"><button class="btn secondary" data-gps>${icon("gps")}Dùng vị trí hiện tại</button></div>
-    <label class="searchbar">${icon("search")}<input type="search" placeholder="Tìm tỉnh thành" aria-label="Tìm tỉnh thành" data-q></label>
+    <label class="searchbar">${icon("search")}<input type="search" placeholder="Tìm tỉnh thành, thành phố" aria-label="Tìm tỉnh thành, thành phố" data-q></label>
     <div class="card" style="margin:14px 20px 0" data-list></div>
   </section>`;
   const list = app.querySelector("[data-list]");
+  // Thành phố, thị xã trong bộ dữ liệu (Phan Thiết, Đà Lạt, Sa Pa...): tải ở nền, có rồi thì tìm lại.
+  let towns = [];
+  let lastQuery = "";
+  loadPlaces()
+    .then((all) => {
+      towns = all.filter((p) => p.isTown);
+      if (lastQuery) render(lastQuery);
+    })
+    .catch(() => {});
+  const row = (key, name, sub) =>
+    `<button class="province" style="width:100%;text-align:left" data-k="${key}"><span><span style="display:block">${esc(name)}</span>${
+      sub ? `<small style="color:var(--muted)">${esc(sub)}</small>` : ""
+    }</span>${icon("right")}</button>`;
   const render = (q) => {
-    const k = plain(q);
-    const items = PROVINCES.filter((p) => plain(p.name).includes(k));
+    lastQuery = q;
+    const r = searchLocations(q, towns);
+    const items = [
+      ...r.provinces.map((p) => ({ ...p, sub: "" })),
+      ...r.old.map((o) => ({ ...o, sub: `Tỉnh cũ, nay thuộc ${o.now}` })),
+      ...r.towns.map((t) => ({ ...t, sub: t.tagline })),
+    ];
     list.innerHTML = items.length
-      ? items.map((p) => `<button class="province" style="width:100%" data-p="${esc(p.name)}"><span>${esc(p.name)}</span>${icon("right")}</button>`).join("")
-      : '<div class="status">Không có tỉnh thành nào khớp.</div>';
-    list.querySelectorAll("[data-p]").forEach((b) => {
+      ? items.map((it, i) => row(i, it.name, it.sub)).join("")
+      : `<div class="status">Không tìm thấy “${esc(q)}”. Thử gõ tên tỉnh thành hoặc thành phố khác.</div>`;
+    list.querySelectorAll("[data-k]").forEach((b) => {
       b.onclick = () => {
-        const p = PROVINCES.find((x) => x.name === b.dataset.p);
-        store.setManualLocation(p.lat, p.lng, p.name);
+        const it = items[+b.dataset.k];
+        store.setManualLocation(it.lat, it.lng, it.name);
         location.hash = "#/home";
       };
     });
