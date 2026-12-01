@@ -96,6 +96,75 @@ export function isInVietnam(p) {
 }
 
 /** Tỉnh gần nhất, để đặt tên cho vị trí GPS ("Gần Đà Nẵng"). */
+/**
+ * Tỉnh cũ trước khi sáp nhập (Nghị quyết 202/2025/QH15): tên cũ, tỉnh mới, toạ độ tỉnh lỵ cũ.
+ * Người dùng hay gõ tên cũ (Bình Thuận, Quảng Nam, Vũng Tàu...), nên màn Chọn vị trí vẫn tìm ra.
+ */
+export const OLD_PROVINCES = [
+  ["Hà Giang", "Tuyên Quang", 22.8156, 104.9818],
+  ["Yên Bái", "Lào Cai", 21.7227, 104.9113],
+  ["Bắc Kạn", "Thái Nguyên", 22.139, 105.8309],
+  ["Vĩnh Phúc", "Phú Thọ", 21.3084, 105.5935],
+  ["Hòa Bình", "Phú Thọ", 20.8213, 105.3429],
+  ["Bắc Giang", "Bắc Ninh", 21.2804, 106.2143],
+  ["Thái Bình", "Hưng Yên", 20.4751, 106.3128],
+  ["Hải Dương", "Hải Phòng", 20.938, 106.3351],
+  ["Hà Nam", "Ninh Bình", 20.5377, 105.9347],
+  ["Nam Định", "Ninh Bình", 20.423, 106.1726],
+  ["Quảng Bình", "Quảng Trị", 17.4599, 106.6122],
+  ["Quảng Nam", "Đà Nẵng", 15.5638, 108.4822],
+  ["Kon Tum", "Quảng Ngãi", 14.3458, 108.0041],
+  ["Bình Định", "Gia Lai", 13.7763, 109.2236],
+  ["Ninh Thuận", "Khánh Hòa", 11.5679, 108.9894],
+  ["Đắk Nông", "Lâm Đồng", 12.0111, 107.7116],
+  ["Bình Thuận", "Lâm Đồng", 10.9296, 108.1044],
+  ["Phú Yên", "Đắk Lắk", 13.0846, 109.2996],
+  ["Bình Dương", "TP. Hồ Chí Minh", 10.9809, 106.6537],
+  ["Bà Rịa - Vũng Tàu", "TP. Hồ Chí Minh", 10.3479, 107.0745],
+  ["Bình Phước", "Đồng Nai", 11.5349, 106.8832],
+  ["Long An", "Tây Ninh", 10.5373, 106.4086],
+  ["Sóc Trăng", "Cần Thơ", 9.6027, 105.9733],
+  ["Hậu Giang", "Cần Thơ", 9.7841, 105.4677],
+  ["Bến Tre", "Vĩnh Long", 10.2361, 106.3764],
+  ["Trà Vinh", "Vĩnh Long", 9.9377, 106.34],
+  ["Tiền Giang", "Đồng Tháp", 10.3585, 106.3643],
+  ["Bạc Liêu", "Cà Mau", 9.2855, 105.7239],
+  ["Kiên Giang", "An Giang", 10.0107, 105.0833],
+].map(([name, now, lat, lng]) => ({ name, now, lat, lng }));
+
+const TOWN_PREFIX = /^(thanh pho|tp\.?|thi xa|thi tran|phuong|xa)\s+/;
+
+/**
+ * Tìm vị trí cho màn Chọn vị trí: 34 tỉnh thành, tên tỉnh cũ và thành phố, thị xã trong bộ dữ liệu.
+ * [towns]: các dòng isTown của places_vn.tsv ({name, lat, lng, score, tagline}). Trả về {provinces, old, towns}.
+ * Trùng tên (Hội An ở Đà Nẵng và ở An Giang) thì nơi có độ nổi bật cao hơn lên trước.
+ */
+export function searchLocations(query, towns = [], maxTowns = 8) {
+  const q = plain(query).replace(TOWN_PREFIX, "");
+  const provinces = q ? PROVINCES.filter((p) => plain(p.name).includes(q)) : PROVINCES;
+  if (q.length < 2) return { provinces, old: [], towns: [] };
+  const old = OLD_PROVINCES.filter((o) => plain(o.name).includes(q));
+  const taken = [...provinces, ...old];
+  const scored = [];
+  for (const t of towns) {
+    const full = plain(t.name);
+    const bare = full.replace(TOWN_PREFIX, "");
+    const rank = bare === q ? 0 : bare.startsWith(q) ? 1 : full.includes(q) ? 2 : -1;
+    if (rank < 0) continue;
+    scored.push({ t, rank, bare, isWard: bare !== full });
+  }
+  scored.sort((a, b) => a.rank - b.rank || a.isWard - b.isWard || (b.t.score || 0) - (a.t.score || 0) || a.t.name.length - b.t.name.length);
+  const out = [];
+  for (const { t, bare } of scored) {
+    // bỏ trùng: cùng tên (bỏ chữ Phường, Xã) và cách nhau dưới 10 km, hoặc trùng chính tỉnh vừa liệt kê
+    const dup = [...taken, ...out].some((o) => plain(o.name).replace(TOWN_PREFIX, "") === bare && distanceKm(o, t) < 10);
+    if (dup) continue;
+    out.push({ name: t.name, lat: t.lat, lng: t.lng, tagline: t.tagline || "Thành phố" });
+    if (out.length >= maxTowns) break;
+  }
+  return { provinces, old, towns: out };
+}
+
 export function nearestProvince(p) {
   let best = null;
   let bestKm = Infinity;
