@@ -446,7 +446,6 @@ n11052012805	Buôn Akõ Dhông	thanh_pho	12.696465	108.049133	3.2	Điểm tham q
 n5033650321	Bà chiu bặn	van_hoa	21.272933	105.535030	3.2	Di tích lịch sử				0
 n5072875722	Bàu Sấu	thanh_pho	11.459127	107.345341	3.2	Điểm tham quan				0
 n491587036	Bàu Trắng	thanh_pho	11.067884	108.427303	3.2	Điểm tham quan				0
-n12492312462	Báo lửa	thanh_pho	21.030925	105.806534	3.2	Điểm tham quan				0
 r10356027	Bãi An Hải	bien	8.674012	106.601171	3.2	Bãi biển				0
 w753491824	Bãi Bàng	bien	8.721892	106.593157	3.2	Bãi biển				0
 w751858952	Bãi Cát Lớn	bien	8.666474	106.682171	3.2	Bãi biển				0
@@ -533,7 +532,6 @@ w89608604	Bảo tàng thành phố Cần Thơ	van_hoa	10.034985	105.786804	3.2	B
 w1368599361	Bảo tàng Đà Nẵng	van_hoa	16.074832	108.223980	3.2	Bảo tàng				0
 n4499978190	Bảo tàng Địa chất Việt Nam	van_hoa	21.023552	105.858772	3.2	Bảo tàng	Hoàn Kiếm, Hà Nội			0
 n5358515324	Bến Phà Đò Mười	thanh_pho	20.141809	106.165707	3.2	Điểm tham quan				0
-n12492282614	Bồ câu	thanh_pho	21.030464	105.803251	3.2	Điểm tham quan				0
 n5984618285	Bờ kè Xóm Rớ	thanh_pho	13.071712	109.337924	3.2	Điểm tham quan				0
 n4589456390	Cafe Đường Lên Trăng	thanh_pho	11.944611	108.437560	3.2	Điểm tham quan				0
 n5031704909	Cao Oai	van_hoa	21.258292	105.563913	3.2	Di tích lịch sử				0
@@ -584,27 +582,19 @@ w161714451	Chợ Đông Ba	nui	16.472533	107.588656	3.2	Núi				0
 w853584056	Chợ Đồng Văn	nui	23.276873	105.360904	3.2	Núi				0
 n7301996085	Chợ đêm Helio	thanh_pho	16.037094	108.224819	3.2	Điểm tham quan				0
 n11638253376	Con đường thông cong	thanh_pho	14.574243	108.301539	3.2	Điểm tham quan				0
-n12492282615	Cu li nhỏ	thanh_pho	21.030355	105.803267	3.2	Điểm tham quan				0
-n12492282620	Cu ngói	thanh_pho	21.030210	105.804031	3.2	Điểm tham quan				0
 n5403993021	Cua Dai Beach	thanh_pho	15.903185	108.357230	3.2	Điểm tham quan				0
 w172763420	Cung Diên Thọ	thanh_pho	16.468892	107.575401	3.2	Điểm tham quan				0
 w172763427	Cung Trường Sanh	thanh_pho	16.469718	107.574678	3.2	Điểm tham quan				0
 n6385048414	Cung văn hóa thiếu nhi	thanh_pho	20.845741	106.692055	3.2	Điểm tham quan				0
-n4716178989	Cá sấu	thanh_pho	21.030376	105.808471	3.2	Điểm tham quan				0
-n6045633961	Cá sấu	thanh_pho	10.786256	106.708476	3.2	Điểm tham quan				0
-n12492282607	Cá sấu	thanh_pho	21.030733	105.803498	3.2	Điểm tham quan				0
 n7370659921	Cáp treo Vũng Tàu	thanh_pho	10.351106	107.066362	3.2	Điểm tham quan				0
 n10729928005	Cây Tung Cô Thụ	thanh_pho	11.450669	107.364458	3.2	Điểm tham quan				0
 n5250159922	Cây Đăng Cổ Thụ	thanh_pho	20.316778	105.640548	3.2	Điểm tham quan				0
 n6346486685	Cây đa đại thụ	thanh_pho	16.122616	108.331678	3.2	Điểm tham quan				0
-n12492282618	Công	thanh_pho	21.030298	105.803813	3.2	Điểm tham quan				0
 n4111509589	Công Viên Ven Sông An Phú Hưng	thien_nhien	10.736246	106.709995	3.2	Thiên nhiên				0
-n12492282619	Công Việt Nam	thanh_pho	21.029949	105.803914	3.2	Điểm tham quan				0
 w220617822	Công viên Bãi Trước	thien_nhien	10.343867	107.074236	3.2	Công viên	Vũng Tàu			0
 n7104497585	Công viên Ngô Gia Tự ( Ngo Gia Tu Park )	thanh_pho	21.275648	106.193060	3.2	Điểm tham quan				0
 w118943765	Công viên nước Vũng Tàu	thanh_pho	10.365731	107.084761	3.2	Khu vui chơi				0
 n5061624321	Cư Mùi	van_hoa	21.270940	105.561120	3.2	Di tích lịch sử				0
-n4524319889	Cần thơ karaoke	thanh_pho	10.043450	105.786515	3.2	Điểm tham quan				0
 w35952574	Cầu An Hội	thanh_pho	15.876492	108.326463	3.2	Điểm tham quan				0
 w286780025	Cầu Bắc Luân	thanh_pho	21.537300	107.968596	3.2	Điểm tham quan				0
 w39414469	Cầu Ga	thanh_pho	16.457213	107.578872	3.2	Điểm tham quan				0
@@ -624,8 +614,6 @@ n10767471110	Cầu treo Tả Lèng	thanh_pho	22.426748	103.549881	3.2	Điểm th
 n5433188023	Cầu Đi Bộ Số 7	thanh_pho	10.745829	106.654333	3.2	Điểm tham quan				0
 w286293879	Cầu Đá cổ	van_hoa	10.339869	107.069379	3.2	Di tích lịch sử				0
 n4465710189	Cầu đi bộ Ninh Kiều	thanh_pho	10.037035	105.791238	3.2	Điểm tham quan				0
-n12492312463	Cầy hương	thanh_pho	21.030929	105.806722	3.2	Điểm tham quan				0
-n12492312461	Cầy mực	thanh_pho	21.030979	105.806287	3.2	Điểm tham quan				0
 w449263545	Cổng Tam Quan	thanh_pho	20.282012	105.869062	3.2	Điểm tham quan				0
 w254752637	Cổng chào Bà Rịa	thanh_pho	10.499638	107.158304	3.2	Điểm tham quan				0
 n11395352269	Cổng Đền Hùng (nguyên thủy)	van_hoa	21.367701	105.322825	3.2	Văn hóa				0
@@ -662,15 +650,11 @@ n5392629123	Dông Vài Gioi	nui	20.215987	105.900874	3.2	Núi				0
 n10220706855	Dông hoàng hô	nui	20.229612	105.935064	3.2	Hang động				0
 w696668911	Dấu vết ngự đạo	van_hoa	21.035383	105.840275	3.2	Di tích lịch sử				0
 n4757552724	Dầu Dẳng	thien_nhien	22.451472	105.568578	3.2	Thác nước				0
-n11515859469	Enjoy Massage Therapy;Góc Nhật Bản	thanh_pho	10.780358	106.704662	3.2	Điểm tham quan				0
 n6359615985	Fausse plage starfish	thanh_pho	10.373678	103.938044	3.2	Điểm tham quan				0
 n4924323121	Fishing Village and Fleet	thanh_pho	16.101754	108.258963	3.2	Điểm tham quan				0
 n4673841090	GAS station	van_hoa	12.334822	109.194628	3.2	Bảo tàng				0
 n5406330126	Ga La Hai	thanh_pho	13.381800	109.105992	3.2	Điểm tham quan				0
 n8112455841	Golden valley	thien_nhien	11.993505	108.358858	3.2	Thác nước				0
-n12492282622	Gà lôi vằn	thanh_pho	21.030098	105.804400	3.2	Điểm tham quan				0
-n12492282621	Gà rừng tai trắng	thien_nhien	21.029968	105.804092	3.2	Thiên nhiên				0
-n12492282623	Gà rừng tai đỏ	thien_nhien	21.030193	105.804211	3.2	Thiên nhiên				0
 w449263544	Gác Chuông	van_hoa	20.278992	105.867423	3.2	Chùa				0
 n5031704746	Gấm khánh	van_hoa	21.261626	105.570110	3.2	Di tích lịch sử				0
 n12632937281	HANG THẮM NÀNG MÀN	nui	19.035989	104.903625	3.2	Hang động				0
@@ -704,15 +688,12 @@ w771244236	Holy Cannons of the Citadel of Hue	thanh_pho	16.465918	107.578378	3.2
 n1758586757	Huyen Khong Cave	nui	16.004186	108.262337	3.2	Hang động				0
 n5063241321	Hà Trung	van_hoa	21.263029	105.557060	3.2	Di tích lịch sử				0
 n5033650223	Hà dụng	van_hoa	21.259509	105.570703	3.2	Di tích lịch sử				0
-n12492312481	Hà mã	thanh_pho	21.031768	105.807297	3.2	Điểm tham quan				0
 n12309522701	Hành Lang La Hán	van_hoa	20.280219	105.867221	3.2	Văn hóa				0
 n10821152105	Hòn Đỉnh Hương	van_hoa	20.900491	107.015961	3.2	Văn hóa				0
 n5062038323	Hóa Nống	van_hoa	21.258367	105.565970	3.2	Di tích lịch sử				0
 n5033650222	Hùng dự (nhà)	van_hoa	21.273401	105.535130	3.2	Di tích lịch sử				0
 n5031703386	Hưng Chúc	van_hoa	21.247114	105.567580	3.2	Di tích lịch sử				0
 n5031705426	Hương Hiếu	van_hoa	21.254693	105.550130	3.2	Di tích lịch sử				0
-n6045633938	Hươu cao cổ	thanh_pho	10.788095	106.707801	3.2	Điểm tham quan				0
-n12492157862	Hươu cao cổ	thanh_pho	21.031407	105.806038	3.2	Điểm tham quan				0
 n5001483921	Hưởng Vấn	van_hoa	21.250159	105.571058	3.2	Di tích lịch sử				0
 n5001479427	Hải Lự	van_hoa	21.246155	105.561400	3.2	Di tích lịch sử				0
 n5031703387	Hải Mậu	van_hoa	21.276763	105.538720	3.2	Di tích lịch sử				0
@@ -726,7 +707,6 @@ n1770193841	Hồ Con Rùa	van_hoa	10.782588	106.695889	3.2	Di tích lịch sử	
 r8537575	Hồ Nội Kim Thủy	thien_nhien	16.471581	107.576338	3.2	Thiên nhiên				0
 n7973115090	Hồ Sơn Thọ	nui	16.351576	107.588202	3.2	Núi				0
 n5061600124	Hồng Thanh	van_hoa	21.268865	105.565010	3.2	Di tích lịch sử				0
-n12492312482	Hổ	thien_nhien	21.031793	105.807642	3.2	Thiên nhiên				0
 r19381147	Hổ Quyền	van_hoa	16.448546	107.554559	3.2	Di tích lịch sử				0
 n11259291337	Hội Quán Phước Kiến	thanh_pho	15.877412	108.330600	3.2	Điểm tham quan				0
 w565300448	Hội Quán Quảng Triệu	van_hoa	15.877365	108.326566	3.2	Văn hóa	Hội An			0
@@ -771,7 +751,6 @@ r17344722	Khu bảo tồn thiên nhiên Đakrông	thien_nhien	16.540523	107.0045
 w1383780581	Khu bảo tồn thiên nhiên đất ngập nước Thái Thụy	thien_nhien	20.589132	106.620059	3.2	Khu bảo tồn				0
 w1375825874	Khu bảo tồn thiên nhiên đất ngập nước Tiền Hải	thien_nhien	20.342010	106.639382	3.2	Khu bảo tồn				0
 r17189466	Khu bảo tồn đất ngập nước Láng Sen	thien_nhien	10.767487	105.714812	3.2	Khu bảo tồn				0
-n12492282617	Khu chim họ Trĩ	thien_nhien	21.030031	105.803582	3.2	Thiên nhiên				0
 n4652894090	Khu du lich thanh mhan	thien_nhien	15.529903	107.816605	3.2	Thác nước				0
 w474685617	Khu du lịch sinh thái Tràng An	thanh_pho	20.252726	105.918081	3.2	Điểm tham quan				0
 w1418616745	Khu du lịch Thác Dambri	thien_nhien	11.640134	107.741900	3.2	Thiên nhiên	Lâm Đồng			0
@@ -781,11 +760,6 @@ r17348220	Khu dự trữ thiên nhiên Động Châu - Khe Nước Trong	thien_n
 n5351083643	Khu vui chơi giải trí Funny Land	thanh_pho	9.988877	105.713802	3.2	Khu vui chơi	Phong Điền			0
 w702185155	Khuê Văn Các	thanh_pho	21.028583	105.835889	3.2	Điểm tham quan				0
 n1270298420	Khảo Cổ Gò Thạnh	van_hoa	10.390241	106.459400	3.2	Di tích lịch sử				0
-n12492312460	Khỉ mặt đỏ	thanh_pho	21.031100	105.806079	3.2	Điểm tham quan				0
-n4716178909	Khỉ mốc	thanh_pho	21.030165	105.806607	3.2	Điểm tham quan				0
-n4716178797	Khỉ vàng	thanh_pho	21.030236	105.807065	3.2	Điểm tham quan				0
-n4716178910	Khỉ đuôi dài	thanh_pho	21.030284	105.807372	3.2	Điểm tham quan				0
-n12492265365	Khỉ đuôi lợn	thanh_pho	21.030144	105.806135	3.2	Điểm tham quan				0
 n5344833034	Kien Cuong Bat Nhuat Vinh Quang Doi Doi	bien	18.671672	105.669043	3.2	Biển				0
 n5348532724	Kim Son	nui	20.089414	106.082410	3.2	Núi				0
 n7975480093	Kim tự tháp	van_hoa	23.251155	105.261050	3.2	Văn hóa				0
@@ -829,18 +803,14 @@ n13852417301	Mũi đá Lớn	bien	20.263041	105.920931	3.2	Biển				0
 n4995953723	Mạnh Sinh	van_hoa	21.252340	105.552920	3.2	Di tích lịch sử				0
 n6274203261	Mốc Tọa độ quốc gia	van_hoa	8.606932	104.720737	3.2	Di tích lịch sử				0
 n1270298492	Mộ Cổ Hoà Bình	van_hoa	10.391234	106.582880	3.2	Di tích lịch sử				0
-n12492312457	Nai	thanh_pho	21.031641	105.805825	3.2	Điểm tham quan				0
 n5061600123	Nam Trường	van_hoa	21.262719	105.557350	3.2	Di tích lịch sử				0
 n5062063624	Nam Tuấn	van_hoa	21.245365	105.555310	3.2	Di tích lịch sử				0
 n5031705622	Nam Xuyên	van_hoa	21.265523	105.537660	3.2	Di tích lịch sử				0
 n5040126121	Nam xuyên	van_hoa	21.272898	105.536394	3.2	Di tích lịch sử				0
 w848688745	Nghĩa trang liệt sĩ Quốc gia Trường Sơn	van_hoa	16.957453	106.954821	3.2	Di tích lịch sử				0
 n5344833031	Nguyen Thi Minh Khai	thanh_pho	18.671599	105.674584	3.2	Điểm tham quan				0
-n12492282610	Ngỗng	thanh_pho	21.030725	105.803314	3.2	Điểm tham quan				0
 w1185338286	Ngục Kon Tum	van_hoa	14.343495	107.991014	3.2	Bảo tàng				0
 n11946310464	Ngục Đăk Glei	van_hoa	15.196461	107.792181	3.2	Bảo tàng				0
-n12492312476	Ngựa	thanh_pho	21.031512	105.806833	3.2	Điểm tham quan				0
-n12492312475	Ngựa vằn	thanh_pho	21.031407	105.806799	3.2	Điểm tham quan				0
 n5340127524	Nha Tho Giao Ho Bong Lai	van_hoa	17.590539	106.359118	3.2	Văn hóa				0
 w369017963	Nha Trung Bay Nong Cu	van_hoa	16.466782	107.642123	3.2	Bảo tàng				0
 n5063239922	Nhuồm Lạc	van_hoa	21.263142	105.557538	3.2	Di tích lịch sử				0
@@ -863,7 +833,6 @@ w791795169	Nhà thờ Vũng Tàu	van_hoa	10.346120	107.077365	3.2	Nhà thờ				
 w297876180	Nhà thờ đá	van_hoa	20.093425	106.078855	3.2	Nhà thờ				0
 w715077456	Nhà tù Côn Đảo	van_hoa	8.689074	106.614842	3.2	Bảo tàng				0
 w866849206	Nhà tưởng niệm	van_hoa	16.623592	106.738599	3.2	Di tích lịch sử				0
-n12492312459	Nhím đuôi ngắn	thanh_pho	21.031314	105.805638	3.2	Điểm tham quan				0
 n5344833130	Noi Quy	thanh_pho	18.671605	105.674813	3.2	Điểm tham quan				0
 n13516003942	Núi Sư Tử	nui	20.982573	107.244281	3.2	Núi				0
 n5286977425	Núi Thần Tài	nui	15.968126	108.019630	3.2	Núi				0
@@ -895,7 +864,6 @@ w420947244	Quan Âm	van_hoa	16.099686	108.277016	3.2	Di tích lịch sử				0
 n5063241322	Quang Chiên	van_hoa	21.263155	105.557148	3.2	Di tích lịch sử				0
 w771244228	Quoc Tu Dieu De	van_hoa	16.477856	107.587421	3.2	Chùa				0
 n5661418822	Quy	thanh_pho	10.334259	106.384637	3.2	Điểm tham quan				0
-n12492282609	Quạ đen	van_hoa	21.030678	105.803715	3.2	Văn hóa				0
 w940004472	Quảng Bình Quan	thanh_pho	17.463337	106.624053	3.2	Điểm tham quan	Hải Đình, Đồng Hới			0
 w1267152786	Quảng trường Hồ chí Minh	thanh_pho	17.467944	106.621632	3.2	Điểm tham quan				0
 r8133037	Quảng trường Nhân Dân	thanh_pho	22.390099	103.474347	3.2	Điểm tham quan				0
@@ -918,10 +886,8 @@ n6766031786	Suoi Mon Nam	thien_nhien	21.817894	106.184236	3.2	Thiên nhiên				0
 n2392676523	Suối nước nóng Kênh Gà	thien_nhien	20.328771	105.830015	3.2	Thiên nhiên				0
 n5416222821	Suối A Pát	thien_nhien	16.078200	107.488332	3.2	Thác nước				0
 n5630671821	Suối Mỏ Gà	thien_nhien	21.774979	106.119416	3.2	Thác nước				0
-n12492282612	Sáo	thanh_pho	21.030569	105.803214	3.2	Điểm tham quan				0
 n4408967891	Sân bay Tà Cơn	van_hoa	16.654327	106.724302	3.2	Di tích lịch sử				0
 r17275931	Sân chim Vàm Hồ	thien_nhien	10.158174	106.617918	3.2	Khu bảo tồn				0
-n4716177261	Sư tử châu Phi	thanh_pho	21.031812	105.808048	3.2	Điểm tham quan				0
 n5344826726	Ta Mon	thanh_pho	18.671437	105.671616	3.2	Điểm tham quan				0
 n4842817621	Ta xua	thanh_pho	21.326963	104.422941	3.2	Điểm tham quan				0
 n4567308091	Tam Cốc -Bích Động	nui	20.216343	105.937457	3.2	Núi				0
@@ -1033,13 +999,10 @@ n6099306388	Tượng đài vua Quang Trung	van_hoa	16.442004	107.591446	3.2	Di t
 n1758586716	Van Thong Cave	nui	16.003832	108.263525	3.2	Hang động				0
 n4587394292	Van boi trong	thanh_pho	20.760244	107.078490	3.2	Điểm tham quan				0
 n4858968321	Vinh Lan Ha	bien	20.751572	107.104278	3.2	Vịnh				0
-n6045634869	Voi	thanh_pho	10.788650	106.707167	3.2	Điểm tham quan				0
-n12492312480	Voi	thanh_pho	21.031181	105.807470	3.2	Điểm tham quan				0
 n13137910501	Vườn Hạt Dẻ Bản Khấy	thanh_pho	22.831071	106.647526	3.2	Điểm tham quan				0
 n1954274170	Vườn Tiêu Ngọc Hà	thanh_pho	10.211330	103.983478	3.2	Điểm tham quan				0
 n12441398184	Vườn Tiêu Đức Thạnh	thanh_pho	10.206235	103.990315	3.2	Điểm tham quan				0
 n11536736969	Vườn Tái Chế	thanh_pho	13.693592	109.117702	3.2	Điểm tham quan				0
-w1265945865	Vườn bướm	thanh_pho	10.787630	106.706456	3.2	Điểm tham quan				0
 r17189464	Vườn chim Bạc Liêu	thien_nhien	9.241247	105.716091	3.2	Khu bảo tồn				0
 w1515399859	Vườn dâu Công nghệ cao Bình Yên	thien_nhien	11.948797	108.427142	3.2	Công viên				0
 r17146277	Vườn quốc gia Bến En	thien_nhien	19.596304	105.466841	3.2	Khu bảo tồn				0
@@ -1050,9 +1013,6 @@ r8369766	Vườn quốc gia Tam Đảo	thien_nhien	21.528938	105.576935	3.2	Khu 
 r17144213	Vườn quốc gia Vũ Quang	thien_nhien	18.284673	105.422327	3.2	Khu bảo tồn				0
 r17353323	Vườn quốc gia Xuân Liên	thien_nhien	19.930357	105.140281	3.2	Khu bảo tồn				0
 r17167874	Vườn quốc gia Xuân Sơn	thien_nhien	21.120344	104.935865	3.2	Khu bảo tồn				0
-n12492312458	Vượn cáo đuôi vòng	thanh_pho	21.031356	105.805462	3.2	Điểm tham quan				0
-n12492312464	Vượn đen má trắng	van_hoa	21.031095	105.807017	3.2	Văn hóa				0
-n12492282606	Vẹt Nam Mỹ	thanh_pho	21.030943	105.803583	3.2	Điểm tham quan				0
 n5033650221	Vịn chuộng	van_hoa	21.273585	105.535730	3.2	Di tích lịch sử				0
 n773401499	Vịnh Bến Đầm	bien	8.669688	106.555385	3.2	Vịnh				0
 n773401714	Vịnh Côn Sơn	bien	8.673068	106.614693	3.2	Vịnh				0
@@ -1066,7 +1026,6 @@ n5031704913	Xuân Khánh	van_hoa	21.261981	105.558890	3.2	Di tích lịch sử		
 n5031704914	Xuân Thổi	van_hoa	21.265779	105.556800	3.2	Di tích lịch sử				0
 n5031703385	Xuân hữu	van_hoa	21.250157	105.568880	3.2	Di tích lịch sử				0
 n9959964318	Xã Bảo Ninh - nghề làm nước mắm	thanh_pho	17.468591	106.634757	3.2	Điểm tham quan				0
-n12492282616	Yểng	thanh_pho	21.030329	105.803510	3.2	Điểm tham quan				0
 w187895174	chung cư 42 Nguyễn Huệ	thanh_pho	10.774110	106.704220	3.2	Điểm tham quan				0
 n7720996586	cây di sản việt nam	thanh_pho	8.710997	106.597888	3.2	Điểm tham quan				0
 n4452884989	cầu tre	thanh_pho	15.816471	108.356954	3.2	Điểm tham quan				0
@@ -1091,7 +1050,6 @@ w1497572243	Điện Kính Thiên	van_hoa	21.036771	105.840426	3.2	Di tích lịc
 w449266754	Điện Quán Âm	van_hoa	20.277815	105.866814	3.2	Chùa				0
 w449263547	Điện Tam Thế	van_hoa	20.273855	105.864694	3.2	Chùa				0
 w617991266	Điện Võ Hiển	van_hoa	16.469231	107.577445	3.2	Di tích lịch sử				0
-n12492282611	Đà điểu	thanh_pho	21.030527	105.803426	3.2	Điểm tham quan				0
 n5537927817	Đài Chiến thắng 27/4/1975	van_hoa	10.497489	107.167105	3.2	Di tích lịch sử				0
 n9034493609	Đài Tưởng Niệm Liệt Sĩ Phường Phương Canh	van_hoa	21.034694	105.739675	3.2	Di tích lịch sử				0
 n6067714091	Đài Tưởng Niệm Liệt Sỹ Lào Cai	van_hoa	22.491593	103.968460	3.2	Di tích lịch sử				0
@@ -1140,7 +1098,6 @@ n1995508763	Động Sơn Cung	nui	20.358565	105.601786	3.2	Hang động				0
 n4730928605	Động Thiên Cung	nui	20.912681	107.017211	3.2	Hang động				0
 n3499399985	Động Tiên Sơn	nui	17.580253	106.282071	3.2	Hang động				0
 n6474418794	Động trung trang	nui	20.788770	106.997437	3.2	Hang động				0
-n6045632728	Động vật bò sát	nui	10.790134	106.705884	3.2	Núi				0
 n1758586686	Động Âm Phủ	nui	16.003197	108.263911	3.2	Hang động				0
 n5490688957	Đức mẹ Măng Đen	van_hoa	14.599995	108.297504	3.2	Văn hóa	Xã Đắk Long, Huyện Kon Plông			0
 n4417074190	đồng sen Tháp mười	nui	10.604417	105.821068	3.2	Núi				0
@@ -1412,7 +1369,6 @@ n13378647088	Chestnut Heritage Tree	thanh_pho	22.831560	106.650588	3.0	Điểm t
 n6403815785	Chimi Farm	thanh_pho	20.833056	104.626466	3.0	Điểm tham quan	Mộc Châu			0
 n6430972695	Chiến thắng Junction City	van_hoa	11.554221	106.161258	3.0	Di tích lịch sử				0
 n6167984496	Chiến thắng Thuận Phú	van_hoa	11.592961	106.889450	3.0	Di tích lịch sử				0
-w77183584	Chuồng khỉ	thanh_pho	10.787941	106.706840	3.0	Điểm tham quan				0
 n5938438385	Chè Cô Hương	thanh_pho	20.845102	106.700152	3.0	Điểm tham quan				0
 n2496911129	Chùa An Dương	van_hoa	20.847684	106.665407	3.0	Di tích lịch sử				0
 n6265868720	Chùa Doi	van_hoa	9.578751	105.972453	3.0	Di tích lịch sử				0
@@ -1439,7 +1395,6 @@ n12336559101	Coconut opening	thanh_pho	10.166806	106.385839	3.0	Điểm tham qua
 n5503133625	Coffee and Tea farm	thanh_pho	11.631091	107.878220	3.0	Điểm tham quan				0
 n4299365893	Coffee weasels plantation	thanh_pho	11.934841	108.467265	3.0	Điểm tham quan				0
 n4667117489	Compat Base Con Thien	thanh_pho	16.908182	106.982757	3.0	Điểm tham quan				0
-n7216677286	Cong ty TNHH MTV nong Trang island	thanh_pho	10.272243	105.993393	3.0	Điểm tham quan				0
 n5177612395	Cong vien song Hau	thien_nhien	10.048744	105.791691	3.0	Khu vui chơi	Ninh Kiều			0
 n6053632591	Coon Village	thanh_pho	14.163070	108.157055	3.0	Điểm tham quan				0
 n6084021486	Coral Island	thanh_pho	13.380295	109.281175	3.0	Điểm tham quan				0
@@ -1453,9 +1408,7 @@ w908972081	Cà Bơ	van_hoa	11.824343	108.652495	3.0	Di tích lịch sử				0
 n6802443186	Cá hồi Mẫu Sơn	nui	21.844966	106.921917	3.0	Núi				0
 n10830817805	Cây Bồ Đề Giác Ngộ	thanh_pho	11.304001	106.132152	3.0	Điểm tham quan				0
 n6528451001	Cây đa Đò Xu	thanh_pho	16.027678	108.221887	3.0	Điểm tham quan				0
-n5355918921	Công Ty CJ FRESHWAY VIỆT NAM	van_hoa	11.130074	106.695450	3.0	Bảo tàng				0
 n5211512490	Công Viên Lưu Hữu Phước	thanh_pho	10.032438	105.781359	3.0	Khu vui chơi				0
-n5477035524	Công ty Tân minh	van_hoa	10.959635	106.726171	3.0	Di tích lịch sử				0
 n2495831858	Công viên	thanh_pho	20.802813	106.626736	3.0	Khu vui chơi				0
 w90080614	Công viên Tao Đàn	thien_nhien	10.035576	105.786923	3.0	Công viên	Cần Thơ			0
 n4500377996	Công viên Thuỷ Sơn Vĩnh Hằng	van_hoa	20.928777	106.665619	3.0	Di tích lịch sử				0
@@ -1681,7 +1634,6 @@ n10932916144	Hồ Tà Pạ	thien_nhien	10.413534	104.989071	3.0	Thiên nhiên			
 w169088723	Hồ nước ngọt	thien_nhien	9.613052	105.973163	3.0	Thiên nhiên				0
 n5490455749	Hồ Đắk Ke	thien_nhien	14.580818	108.276631	3.0	Thiên nhiên	Kon Plông, Kon Tum			0
 n13352713812	Hồng Lâu Các Grand World - Little HongKong	thanh_pho	20.948938	105.980988	3.0	Điểm tham quan	Hưng Yên			0
-n4716178925	Hổ Đông Dương	nui	21.031493	105.808439	3.0	Núi				0
 n10820819105	Hộ Pháp Đường	thien_nhien	11.300506	106.132951	3.0	Thiên nhiên				0
 n5424213524	Hội lạp miếu	van_hoa	10.714669	105.345293	3.0	Bảo tàng				0
 w1489994542	Hội quán Hà Chương	van_hoa	10.753203	106.657969	3.0	Đền · Miếu				0
@@ -1876,7 +1828,6 @@ n9959630517	Làng điêu khắc đá Nhồi	van_hoa	19.795717	105.749116	3.0	Vă
 n10709724113	Làng đàn nông cụ Hưng Học	van_hoa	20.913862	106.796177	3.0	Văn hóa				0
 n10709724107	Làng đá mỹ nghệ Non Nước	van_hoa	16.000952	108.266643	3.0	Văn hóa				0
 n10709724108	Làng đúc đồng Phước Kiều	nui	15.870087	108.261365	3.0	Núi				0
-n13819694039	Lê Hải Hair Salon	nui	12.240088	109.187738	3.0	Hang động				0
 w381143716	Lê Phủ Từ - Bửu tháp Bảo Thế Chơn Quân	van_hoa	11.294760	106.110869	3.0	Di tích lịch sử				0
 n4344147191	Lên 5 ông	thanh_pho	10.603451	104.988919	3.0	Điểm tham quan				0
 n6499373256	Lô Cốt Hải Đăng	van_hoa	10.336805	107.074099	3.0	Di tích lịch sử				0
@@ -2297,7 +2248,6 @@ n10004148417	Tuyet diem salins	thanh_pho	13.574184	109.232488	3.0	Điểm tham q
 n5489916651	Two pools waterfall	thien_nhien	13.707665	109.146950	3.0	Thác nước				0
 n4758805139	TÂN TRUNG	van_hoa	10.064111	106.398326	3.0	Bảo tàng				0
 n11506119911	Tàu Cướp Biển CaRiBe	bien	20.955060	105.979284	3.0	Biển				0
-w1350620262	Tàu lượn siêu tốc	thanh_pho	21.030506	105.805679	3.0	Điểm tham quan				0
 n10743134758	Tòa Thánh Đại Đạo Tam Kỳ Phổ Độ	van_hoa	11.303935	106.133065	3.0	Đền · Miếu	Hòa Thành, Hoà Thành			0
 n5453769823	Tòa giám mục Kon Tum - Chủng viện thừa sai	thanh_pho	14.351110	108.010580	3.0	Điểm tham quan				0
 n4791640322	Tô Quôc Ghi Công	van_hoa	16.396286	107.588700	3.0	Di tích lịch sử				0
@@ -2404,7 +2354,6 @@ n11563767587	Vũng Phan Rí	bien	11.151329	108.557839	3.0	Vịnh				0
 n11565227115	Vũng Rô	bien	12.866071	109.423608	3.0	Vịnh				0
 n12281167165	Vườn Chuối	van_hoa	21.056317	105.725022	3.0	Di tích lịch sử				0
 n11617175975	Vườn Sinh Thái Ba Láng	van_hoa	9.978128	105.739637	3.0	Văn hóa				0
-w1275969816	Vườn hồng hạc	thanh_pho	10.788048	106.706241	3.0	Điểm tham quan				0
 w1381739672	Vườn thú Mỹ Quỳnh	thanh_pho	10.948633	106.433387	3.0	Vườn thú · Thủy cung				0
 n11563767581	Vịnh Diễn Châu	bien	18.981547	105.638586	3.0	Vịnh				0
 n6412243454	Vịnh Emerald	bien	10.035692	104.033638	3.0	Vịnh				0
