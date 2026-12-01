@@ -4,6 +4,7 @@ Cách dùng:  python tools/build_places_vn.py osm_vn.tsv app/src/main/assets/pla
 
 - Xếp mỗi điểm vào 1 trong 5 loại, nhãn ngắn, điểm "nổi bật" (cùng quy tắc với data/place/OsmCategory.kt).
 - Bỏ điểm trùng (cùng tên, cách nhau < 300 m), bỏ dòng lỗi.
+- Bỏ chuồng thú bên trong vườn thú lớn (Thảo Cầm Viên, Thủ Lệ...): OSM ghi "Voi", "Hươu cao cổ"... là điểm tham quan.
 - Thành phố / thị xã / thị trấn (place=city|town) đánh dấu isTown=1: chỉ dùng cho Tìm kiếm.
 """
 import csv
@@ -15,6 +16,10 @@ from urllib.parse import quote
 
 
 NOT_A_SIGHT = re.compile(r"\b(salon|hair|karaoke|massage|nails?|cong ty|cua hang|nha nghi)\b")
+
+# Vườn thú lớn: có bài Wikipedia và là tourism=zoo hoặc tên là thảo cầm viên / vườn thú / sở thú.
+ZOO_NAME = re.compile(r"\b(thao cam vien|vuon thu|so thu)\b")
+ZOO_RADIUS_KM = 0.45
 
 
 def plain(s: str) -> str:
@@ -118,6 +123,17 @@ def main(src: str, dst: str) -> None:
     with open(src, encoding="utf-8", newline="") as f:
         rows = list(csv.reader(f, delimiter="\t", quoting=csv.QUOTE_NONE))
     header, items, bad = rows[0], [], 0
+    zoos, enclosure = [], 0
+    for r in rows[1:]:
+        if len(r) != len(header):
+            continue
+        t = {h: v.strip() for h, v in zip(header, r) if v.strip()}
+        name = t.get("name:vi") or t.get("name") or ""
+        if (t.get("wikipedia") or t.get("wikidata")) and (t.get("tourism") == "zoo" or ZOO_NAME.search(plain(name))):
+            try:
+                zoos.append((float(t["@lat"]), float(t["@lon"])))
+            except (KeyError, ValueError):
+                pass
     for r in rows[1:]:
         if len(r) != len(header):
             bad += 1
@@ -135,6 +151,11 @@ def main(src: str, dst: str) -> None:
         # OSM đôi khi gắn nhầm tiệm tóc, công ty... thành điểm du lịch. Giữ giống NOT_A_SIGHT trong PlaceDataset.kt.
         if NOT_A_SIGHT.search(plain(name)):
             bad += 1
+            continue
+        # Chuồng thú trong vườn thú: tourism=attraction, không Wikipedia, không ảnh, nằm trong vườn thú lớn.
+        if (t.get("tourism") == "attraction" and not (t.get("wikipedia") or t.get("wikidata") or t.get("image") or t.get("wikimedia_commons"))
+                and any(km((lat, lng), z) < ZOO_RADIUS_KM for z in zoos)):
+            enclosure += 1
             continue
         prefix = {"node": "n", "way": "w", "relation": "r"}.get(t.get("@type"))
         if not prefix:
@@ -165,7 +186,7 @@ def main(src: str, dst: str) -> None:
 
     from collections import Counter
     c = Counter("town" if i[10] else i[2] for i in kept)
-    print(f"Ghi {len(kept)} điểm (bỏ {bad} dòng lỗi, {dup} điểm trùng) -> {dst}")
+    print(f"Ghi {len(kept)} điểm (bỏ {bad} dòng lỗi, {dup} điểm trùng, {enclosure} chuồng thú) -> {dst}")
     print(dict(c))
 
 

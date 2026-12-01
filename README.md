@@ -10,7 +10,7 @@
 
 - Đăng nhập bằng Google hoặc Khách (ẩn danh); xem thông tin ở màn Cá nhân.
 - Lấy vị trí GPS, đổi ra tên tỉnh; chọn tay 1 trong 34 tỉnh thành nếu từ chối quyền hoặc GPS tắt.
-- Trang chủ, Khám phá, Gần bạn, Tìm kiếm: 2.937 điểm du lịch toàn Việt Nam (OpenStreetMap + Wikipedia), lọc theo loại, tìm không dấu. Bấm Điểm đến nổi bật để đổi vị trí sang thành phố đó.
+- Trang chủ, Khám phá, Gần bạn, Tìm kiếm: 2.886 điểm du lịch toàn Việt Nam (OpenStreetMap + Wikipedia), lọc theo loại, tìm không dấu. Bấm Điểm đến nổi bật để đổi vị trí sang thành phố đó.
 - Chi tiết địa điểm: ảnh, khoảng cách, thời gian tham quan, giới thiệu Wikipedia, mở Google Maps, chỉ đường.
 - Yêu thích: thả tim lưu theo tài khoản trên Cloud Firestore, đăng nhập máy khác vẫn thấy. Xem lại ở Cá nhân → Địa điểm yêu thích (mới thả tim ở trên, bỏ tim ngay trên danh sách).
 - Vị trí tự chọn (tỉnh thành, điểm đến nổi bật) được giữ khi mở lại app, chỉ đổi khi bấm "Dùng vị trí hiện tại". Ở ngoài Việt Nam thì Trang chủ nhắc chọn tỉnh thành.

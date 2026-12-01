@@ -7,7 +7,7 @@ App không gọi Overpass mỗi lần mở nữa (máy chủ Overpass hay quá t
 |---|---|
 | `tools/osm_vn_query.overpassql` | Câu truy vấn Overpass lấy điểm du lịch + thành phố/thị xã toàn VN |
 | `tools/osm_vn_raw.tsv` | Kết quả thô tải về (cột cách nhau bằng tab) |
-| `tools/build_places_vn.py` | Xử lý: xếp 5 loại, nhãn ngắn, điểm "nổi bật", bỏ trùng |
+| `tools/build_places_vn.py` | Xử lý: xếp 5 loại, nhãn ngắn, điểm "nổi bật", bỏ trùng, bỏ chuồng thú trong vườn thú |
 | `app/src/main/assets/places_vn.tsv` | File app đọc (`data/place/PlaceDataset.kt`) |
 
 Cột của `places_vn.tsv`: `id name category lat lng score tagline address imageUrl wikipedia isTown`
