@@ -157,6 +157,16 @@ img { display: block; }
 .notice p { margin: 0 0 10px; color: var(--muted); font-size: 14px; }
 .notice .btn { height: 42px; width: auto; display: inline-flex; font-size: 14px; }
 
+.route-card {
+  display: flex; align-items: center; gap: 12px; margin: 14px 20px 0; padding: 14px 16px; border-radius: 20px;
+  background: linear-gradient(135deg, #1a73f0, #3d8bff); color: #fff; box-shadow: 0 8px 20px rgba(26, 115, 240, 0.25);
+}
+.route-card b { display: block; font-size: 16px; }
+.route-card .grow span { display: block; font-size: 13px; opacity: 0.9; margin-top: 2px; }
+.route-card .route-ic { width: 42px; height: 42px; border-radius: 12px; background: rgba(255, 255, 255, 0.2); display: flex; align-items: center; justify-content: center; flex: none; }
+.route-card.compact { padding: 10px 14px; margin-top: 12px; }
+.route-card.compact .route-ic { width: 34px; height: 34px; }
+
 /* ---------- Trạng thái tải ---------- */
 .status { text-align: center; color: var(--muted); padding: 28px 24px; }
 .status .ic { width: 40px; height: 40px; color: var(--muted); margin-bottom: 6px; }
