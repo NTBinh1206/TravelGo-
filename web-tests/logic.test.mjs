@@ -1,0 +1,129 @@
+// Unit test cho bản web (chạy: node --test web-tests). Các ca chép từ RouteFinderTest.kt, FoodPlacesTest.kt,
+// VietnamAreaTest.kt của bản Android để chắc hai bản tính giống nhau.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { findBestRoute, evaluateRoute, makeTable, START, parseTable, estimateTable, parsePath } from "../docs/app/js/route.js";
+import { isInVietnam, plain, formatDuration, estimateStayMinutes, mapsRouteUrl } from "../docs/app/js/geo.js";
+
+// data.js đọc file bằng fetch("data/..."): cho Node đọc thẳng từ docs/app/data.
+globalThis.fetch = async (url) => {
+  const text = await readFile(new URL(`../docs/app/${url}`, import.meta.url), "utf8");
+  return { ok: true, text: async () => text, json: async () => JSON.parse(text) };
+};
+const data = await import("../docs/app/js/data.js");
+
+const p = (id, lat, lng, score = 4.5) => ({ id, name: id, category: "thanh_pho", lat, lng, score, stayMinutes: 30 });
+const start = { lat: 16.0, lng: 108.0 };
+
+test("bảng đường bộ đổi thứ tự và cho số phút đường bộ", () => {
+  const a = p("a", 16.0, 108.1);
+  const b = p("b", 16.0, 108.2);
+  const km = [[0, 30, 14], [30, 0, 12], [14, 12, 0]];
+  const road = makeTable([START, "a", "b"], km, km.map((r) => r.map((x) => x * 2)), true);
+  const r = findBestRoute(start, [a, b], "SHORTEST", road);
+  assert.deepEqual(r.order.map((x) => x.id), ["b", "a"]);
+  assert.equal(r.totalKm, 26);
+  assert.deepEqual(r.legMinutes, [28, 24]);
+  assert.equal(r.totalMinutes, 52);
+  assert.equal(r.byRoad, true);
+  const est = findBestRoute(start, [a, b], "SHORTEST");
+  assert.deepEqual(est.order.map((x) => x.id), ["a", "b"]);
+  assert.equal(est.byRoad, false);
+});
+
+test("bảng thiếu điểm thì quay về ước lượng", () => {
+  const road = makeTable([START], [[0]], [[0]], true);
+  const r = evaluateRoute(start, [p("a", 16.0, 108.1)], "SHORTEST", road);
+  assert.equal(r.byRoad, false);
+  assert.ok(r.totalKm > 0);
+});
+
+test("không có điểm thì kết quả rỗng", () => {
+  const r = findBestRoute(start, [], "SHORTEST");
+  assert.equal(r.order.length, 0);
+  assert.equal(r.totalMinutes, 0);
+});
+
+test("ba điểm thẳng hàng đi theo thứ tự trên đường", () => {
+  const r = findBestRoute(start, [p("c", 16, 108.3), p("a", 16, 108.1), p("b", 16, 108.2)], "SHORTEST");
+  assert.deepEqual(r.order.map((x) => x.id), ["a", "b", "c"]);
+});
+
+test("khứ hồi dài hơn ngắn nhất", () => {
+  const places = [p("a", 16, 108.1), p("b", 16, 108.2)];
+  assert.ok(findBestRoute(start, places, "ROUND_TRIP").totalKm > findBestRoute(start, places, "SHORTEST").totalKm);
+});
+
+test("ưu tiên điểm hay đưa điểm nổi bật lên trước", () => {
+  const low = p("low", 16, 108.1, 3);
+  const high = p("high", 16, 108.11, 5);
+  assert.equal(findBestRoute(start, [low, high], "SHORTEST").order[0].id, "low");
+  assert.equal(findBestRoute(start, [low, high], "BEST_RATED").order[0].id, "high");
+});
+
+test("quá 5 điểm thì báo lỗi", () => {
+  assert.throws(() => findBestRoute(start, [1, 2, 3, 4, 5, 6].map((i) => p(`p${i}`, 16, 108 + i / 100)), "SHORTEST"));
+});
+
+test("đọc bảng OSRM, ô null lấy từ ước lượng", () => {
+  const places = [p("a", 16, 108.1)];
+  const fb = estimateTable(start, places);
+  const t = parseTable({ code: "Ok", distances: [[0, 12000], [null, 0]], durations: [[0, 600], [700, 0]] }, fb);
+  assert.equal(t.km[0][1], 12);
+  assert.equal(t.minutes[0][1], 10);
+  assert.ok(Math.abs(t.km[1][0] - fb.km[1][0]) < 1e-9);
+  assert.equal(parseTable({ code: "NoRoute" }, fb), null);
+  assert.deepEqual(parsePath({ code: "Ok", routes: [{ geometry: { coordinates: [[108, 16], [108.1, 16.1]] } }] }), [[16, 108], [16.1, 108.1]]);
+});
+
+test("nhận biết vị trí ngoài Việt Nam", () => {
+  [[21.0285, 105.8542], [10.227, 103.967], [8.683, 106.607], [16.5, 111.9], [8.645, 111.92]].forEach(([lat, lng]) =>
+    assert.ok(isInVietnam({ lat, lng }), `${lat},${lng}`),
+  );
+  [[37.422, -122.0841], [11.56, 104.92], [17.97, 102.6], [13.75, 100.5], [22.82, 108.32]].forEach(([lat, lng]) =>
+    assert.ok(!isInVietnam({ lat, lng }), `${lat},${lng}`),
+  );
+});
+
+test("bỏ dấu, thời lượng, thời gian tham quan", () => {
+  assert.equal(plain("Đà Lạt"), "da lat");
+  assert.equal(formatDuration(0), "<1 phút");
+  assert.equal(formatDuration(452), "7 giờ 32 phút");
+  assert.equal(formatDuration(120), "2 giờ");
+  assert.equal(estimateStayMinutes("Bảo tàng Quân khu 5", "van_hoa"), 90);
+  assert.equal(estimateStayMinutes("Chùa Linh Ứng", "van_hoa"), 40);
+});
+
+test("link dẫn đường Google Maps qua các điểm", () => {
+  const url = mapsRouteUrl(start, [p("a", 16, 108.1), p("b", 16, 108.2)], false);
+  assert.ok(url.includes("destination=16,108.2"));
+  assert.ok(url.includes("waypoints=16,108.1"));
+});
+
+test("phân loại quán và nhãn quán giống bản Android", () => {
+  assert.equal(data.foodCategory({ amenity: "restaurant" }), "quan_an");
+  assert.equal(data.foodCategory({ amenity: "fast_food", cuisine: "bubble_tea" }), "quan_nuoc");
+  assert.equal(data.foodCategory({ amenity: "restaurant", name: "Cộng Coffee" }), "quan_nuoc");
+  assert.equal(data.foodCategory({ amenity: "restaurant", name: "Cafeteria Lan" }), "quan_an");
+  assert.equal(data.foodCategory({ amenity: "restaurant", name: "Phở Hùng" }), "quan_an");
+  assert.equal(data.foodCategory({ amenity: "cafe", name: "Cafe Mộc (đã đóng cửa)" }), null);
+  assert.equal(data.foodCategory({ amenity: "bank" }), null);
+  assert.equal(data.foodTagline({ amenity: "restaurant", cuisine: "pho" }), "Quán ăn · Phở");
+  assert.equal(data.foodTagline({ amenity: "restaurant", name: "TRÀ SỮA BOBA" }), "Tiệm trà sữa");
+  assert.equal(data.foodTagline({ amenity: "cafe", cuisine: "coffee_shop" }), "Quán cà phê");
+  assert.equal(data.dishOf("Phở Thìn", "Quán ăn", "quan_an"), "🍜");
+  assert.equal(data.dishOf("Pho Hung", "Quán ăn", "quan_an"), "🍜");
+  assert.equal(data.dishOf("Nhà hàng Phố Biển", "Quán ăn", "quan_an"), "🍽️");
+  assert.equal(data.dishOf("Góc Phố", "", "quan_nuoc"), "🥤");
+});
+
+test("đọc bộ dữ liệu: gần Đà Nẵng có điểm, quán trong 2 km, tìm không dấu", async () => {
+  const dn = { lat: 16.0544, lng: 108.2022 };
+  const near = await data.nearbyPlaces(dn);
+  assert.ok(near.length >= 20 && near.length <= 60, `nearby ${near.length}`);
+  const food = await data.foodNear(dn);
+  assert.ok(food.length > 0 && food.length <= 60, `food ${food.length}`);
+  const found = await data.searchPlaces("da nang", dn);
+  assert.equal(found[0].name, "Đà Nẵng");
+});
