@@ -3,6 +3,7 @@ package com.travelgo.app.data.place
 import android.content.Context
 import android.util.Log
 import com.travelgo.app.data.location.LocationProvider
+import com.travelgo.app.data.location.Town
 import com.travelgo.app.data.model.GeoPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -236,6 +237,9 @@ class OsmPlaceRepository(
     }
 
     // ---------------- Chi tiết địa điểm ----------------
+
+    override suspend fun getTowns(): List<Town> =
+        dataset.all().filter { it.isTown }.map { Town(it.name, GeoPoint(it.lat, it.lng), it.score, it.tagline) }
 
     override suspend fun getWikiInfo(placeId: String): WikiInfo? {
         // Đã có đoạn giới thiệu (tải lúc hiện danh sách) thì dùng luôn, không hỏi lại Wikipedia.

@@ -1,5 +1,6 @@
 package com.travelgo.app.data.place
 
+import com.travelgo.app.data.location.Town
 import com.travelgo.app.data.model.GeoPoint
 import java.text.Normalizer
 /**
@@ -30,6 +31,9 @@ interface PlaceRepository {
      * null nếu điểm không có bài Wikipedia, hoặc mất mạng.
      */
     suspend fun getWikiInfo(placeId: String): WikiInfo? = null
+
+    /** Thành phố, thị xã trong bộ dữ liệu, cho ô tìm kiếm ở màn Chọn vị trí. Rỗng nếu không có. */
+    suspend fun getTowns(): List<Town> = emptyList()
 }
 
 private fun res(name: String) = "android.resource://com.travelgo.app/drawable/$name"
