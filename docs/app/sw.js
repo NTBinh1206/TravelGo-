@@ -1,8 +1,8 @@
 // Service worker: lưu sẵn giao diện và bộ dữ liệu để mở nhanh, mất mạng vẫn xem được danh sách đã tải.
 // Đổi VERSION mỗi lần cập nhật bản web để iPhone tải bản mới.
-const VERSION = "travelgo-web-2";
+const VERSION = "travelgo-web-3";
 const SHELL = [
-  "./", "index.html", "app.css", "manifest.webmanifest",
+  "./", "index.html", "app.css", "app.css?v=3", "js/main.js?v=3", "manifest.webmanifest",
   "js/main.js", "js/data.js", "js/geo.js", "js/route.js", "js/store.js", "js/config.js",
   "data/places_vn.tsv", "data/food_vn.tsv",
   "img/banner.jpg", "img/da_nang.jpg", "img/nha_trang.jpg", "img/hoi_an.jpg",
@@ -23,9 +23,10 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET") return;
   if (url.origin === location.origin) {
-    // Tệp của app: lấy bản mới nếu có mạng, mất mạng thì dùng bản đã lưu.
+    // Tệp của app: luôn hỏi máy chủ có bản mới không (no-cache, bỏ qua bộ nhớ đệm 10 phút của GitHub Pages),
+    // mất mạng thì dùng bản đã lưu.
     e.respondWith(
-      fetch(e.request)
+      fetch(new Request(e.request.url, { cache: "no-cache", credentials: "same-origin" }))
         .then((res) => {
           const copy = res.clone();
           caches.open(VERSION).then((c) => c.put(e.request, copy));

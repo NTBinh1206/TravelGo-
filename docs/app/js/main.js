@@ -920,5 +920,15 @@ store.subscribe(() => {
   // Tải sẵn bộ dữ liệu ăn uống trong lúc người dùng xem Trang chủ.
   ensureLoaded().then(() => setTimeout(() => loadFoods(), 1500));
   route();
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  if ("serviceWorker" in navigator) {
+    // Có bản mới (service worker mới nhận quyền) thì tải lại trang một lần để dùng ngay.
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (!reloaded && navigator.serviceWorker.controller) {
+        reloaded = true;
+        location.reload();
+      }
+    });
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then((r) => r.update()).catch(() => {});
+  }
 })();
