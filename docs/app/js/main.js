@@ -507,42 +507,51 @@ const EXPLORE_CATS = [
   ["van_hoa", "Văn hóa"], ["thien_nhien", "Thiên nhiên"], ["food", "Ăn uống"],
 ];
 
+/** Nhóm quán trong mục Ăn uống, giống bản Android: quán không có điểm đánh giá nên không xếp theo "Nổi bật". */
+const FOOD_KINDS = [["all", "Tất cả"], ["quan_an", "Quán ăn"], ["quan_nuoc", "Cà phê, trà"]];
+let foodQuery = ""; // chữ đang lọc quán, giữ lại khi đổi nhóm quán hoặc chuyển bản đồ
+
 screens.explore = async (params) => {
   tabs.hidden = false;
   const cat = params.get("cat") || null;
+  const isFood = cat === "food";
   const sort = params.get("sort") || "near";
+  const kind = params.get("kind") || "all";
   const view = params.get("view") || "list";
   const link = (o) => {
-    const q = new URLSearchParams({ ...(cat ? { cat } : {}), sort, view, ...o });
+    const q = new URLSearchParams({ ...(cat ? { cat } : {}), ...(isFood ? { kind } : { sort }), view, ...o });
     Object.keys(o).forEach((k) => o[k] == null && q.delete(k));
+    if (o.cat !== undefined && o.cat !== "food") q.delete("kind");
     return `#/explore?${q}`;
   };
-  app.innerHTML = `<section class="screen">
-    <div class="header"><span class="spacer"></span><h1>Khám phá</h1><a class="circle-btn" href="${link({ view: view === "map" ? "list" : "map" })}" aria-label="${view === "map" ? "Xem danh sách" : "Xem bản đồ"}">${icon(view === "map" ? "list" : "map")}</a></div>
-    <a class="searchbar" style="margin-top:0" href="#/search">${icon("search")}<span>Tìm địa điểm</span></a>
-    <div class="chips">${EXPLORE_CATS.map(([k, label]) => `<a class="chip ${k === cat ? "on" : ""}" href="${link({ cat: k })}">${label}</a>`).join("")}</div>
-    <div class="pad" style="margin-top:8px"><div class="segmented" role="tablist" aria-label="Sắp xếp">
+  const search = isFood
+    ? `<label class="searchbar" style="margin-top:0">${icon("search")}<input type="search" enterkeyhint="search" placeholder="Tìm quán, món: phở, cà phê, ốc..." aria-label="Tìm quán ăn uống" data-fq value="${esc(foodQuery)}"></label>`
+    : `<a class="searchbar" style="margin-top:0" href="#/search">${icon("search")}<span>Tìm địa điểm</span></a>`;
+  const sortBar = isFood
+    ? `<div class="chips" style="margin-top:8px">${FOOD_KINDS.map(([k, label]) => `<a class="chip ${k === kind ? "on" : ""}" href="${link({ kind: k })}">${label}</a>`).join("")}</div>`
+    : `<div class="pad" style="margin-top:8px"><div class="segmented" role="tablist" aria-label="Sắp xếp">
       <a role="tab" aria-selected="${sort === "near"}" class="${sort === "near" ? "on" : ""}" href="${link({ sort: "near" })}">Gần nhất</a>
       <a role="tab" aria-selected="${sort === "top"}" class="${sort === "top" ? "on" : ""}" href="${link({ sort: "top" })}">Nổi bật</a>
-    </div></div>
+    </div></div>`;
+  app.innerHTML = `<section class="screen">
+    <div class="header"><span class="spacer"></span><h1>Khám phá</h1><a class="circle-btn" href="${link({ view: view === "map" ? "list" : "map" })}" aria-label="${view === "map" ? "Xem danh sách" : "Xem bản đồ"}">${icon(view === "map" ? "list" : "map")}</a></div>
+    ${search}
+    <div class="chips">${EXPLORE_CATS.map(([k, label]) => `<a class="chip ${k === cat ? "on" : ""}" href="${link({ cat: k })}">${label}</a>`).join("")}</div>
+    ${sortBar}
     <div data-content>${statusBox("loading")}</div>
   </section>`;
   const content = app.querySelector("[data-content]");
   const center = me();
-  let list;
-  try {
-    await ensureLoaded(cat === "food");
-    list = cat === "food" ? await foodNear(center) : (await nearbyPlaces(center)).filter((p) => !cat || p.category === cat);
-  } catch {
-    content.innerHTML = statusBox("error", route);
-    return;
-  }
-  list = [...list].sort((a, b) => (sort === "top" ? b.score - a.score : 0) || distanceKm(a, center) - distanceKm(b, center));
-  if (!list.length) {
-    content.innerHTML = statusBox("empty");
-    return;
-  }
-  if (view === "map") {
+  const where = state.location?.manual ? esc(state.location.name) : "bạn";
+
+  const load = async () => {
+    await ensureLoaded(isFood);
+    if (isFood) return foodNear(center, { query: foodQuery, kind: kind === "all" ? null : kind });
+    const list = (await nearbyPlaces(center)).filter((p) => !cat || p.category === cat);
+    return [...list].sort((a, b) => (sort === "top" ? b.score - a.score : 0) || distanceKm(a, center) - distanceKm(b, center));
+  };
+
+  const showMap = async (list) => {
     content.innerHTML = '<div class="map" data-map></div><div data-pick style="margin-top:12px"></div>';
     try {
       const { L, map } = await makeMap(content.querySelector("[data-map]"), center);
@@ -562,15 +571,56 @@ screens.explore = async (params) => {
     } catch {
       content.innerHTML = statusBox("error", route);
     }
-    return;
-  }
-  const render = () => {
-    content.innerHTML = `${cat === "food" ? "" : `<a class="route-card compact" href="#/nearby"><span class="route-ic">${icon("nav", true)}</span><span class="grow"><b>Tạo lộ trình từ các điểm này</b></span>${icon("right")}</a>`}
-      <p class="pad muted small" style="margin:12px 0 8px">${list.length} ${cat === "food" ? "quán trong 2 km" : "địa điểm trong 25 km"} quanh ${state.location?.manual ? esc(state.location.name) : "bạn"}</p><div class="list">${list.map((p) => rowCard(p)).join("")}</div>`;
+  };
+
+  const showList = (list) => {
+    const q = foodQuery.trim();
+    const count = isFood
+      ? `${list.length} quán${q ? ` khớp “${esc(q)}”` : ""} trong 2 km quanh ${where}`
+      : `${list.length} địa điểm trong 25 km quanh ${where}`;
+    content.innerHTML = `${isFood ? "" : `<a class="route-card compact" href="#/nearby"><span class="route-ic">${icon("nav", true)}</span><span class="grow"><b>Tạo lộ trình từ các điểm này</b></span>${icon("right")}</a>`}
+      <p class="pad muted small" style="margin:12px 0 8px">${count}</p><div class="list">${list.map((p) => rowCard(p)).join("")}</div>`;
     bindOpen(content, list);
   };
-  render();
-  if (cat !== "food") loadWiki(list.slice(0, 40)).then(() => content.isConnected && render());
+
+  let seq = 0;
+  const show = async () => {
+    const my = ++seq;
+    let list;
+    try {
+      list = await load();
+    } catch {
+      content.innerHTML = statusBox("error", route);
+      return;
+    }
+    if (my !== seq || !content.isConnected) return;
+    if (!list.length) {
+      content.innerHTML = isFood && foodQuery.trim()
+        ? `<p class="pad muted" style="margin-top:16px">Không có quán nào khớp “${esc(foodQuery.trim())}” trong 2 km quanh ${where}. Thử gõ tên món khác, ví dụ “cơm”, “bún”, “trà sữa”.</p>`
+        : statusBox("empty");
+      return;
+    }
+    if (view === "map") {
+      await showMap(list);
+      return;
+    }
+    showList(list);
+    if (!isFood) loadWiki(list.slice(0, 40)).then(() => my === seq && content.isConnected && showList(list));
+  };
+
+  const input = app.querySelector("[data-fq]");
+  if (input) {
+    let timer;
+    input.oninput = () => {
+      foodQuery = input.value;
+      clearTimeout(timer);
+      timer = setTimeout(show, 250);
+    };
+    input.onkeydown = (e) => {
+      if (e.key === "Enter") input.blur(); // đóng bàn phím; không trả về false vì sẽ chặn mọi phím khác
+    };
+  }
+  await show();
 };
 
 screens.search = async (params) => {

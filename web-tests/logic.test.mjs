@@ -128,6 +128,32 @@ test("đọc bộ dữ liệu: gần Đà Nẵng có điểm, quán trong 2 km, 
   assert.equal(found[0].name, "Đà Nẵng");
 });
 
+test("Ăn uống: lọc quán theo tên, món (không dấu) và theo nhóm quán", async () => {
+  const f = { name: "Phở Hùng", tagline: "Quán ăn · Món Việt" };
+  assert.ok(data.foodMatches(f, "pho"));
+  assert.ok(data.foodMatches(f, "Phở hùng"));
+  assert.ok(data.foodMatches(f, "mon viet"));
+  assert.ok(!data.foodMatches(f, "ca phe"));
+  assert.ok(data.foodMatches(f, "  "));
+  // có dấu thì so có dấu, chữ phải khớp đầu một từ, trùng trọn chữ được xếp trước
+  const goc = { name: "Góc Phố", tagline: "Quán cà phê" };
+  assert.equal(data.foodMatch(goc, "phở"), 0);
+  assert.equal(data.foodMatch(goc, "pho"), 2);
+  assert.equal(data.foodMatch(goc, "ca ph"), 1);
+  assert.equal(data.foodMatch({ name: "Phòng trà Đồng Dao", tagline: "Quán nước" }, "ong"), 0);
+  const hcm = { lat: 10.7769, lng: 106.7009 };
+  const coffee = await data.foodNear(hcm, { query: "ca phe" });
+  assert.ok(coffee.length > 0 && coffee.length <= 60, `coffee ${coffee.length}`);
+  assert.ok(coffee.every((q) => data.foodMatches(q, "ca phe")));
+  const drinks = await data.foodNear(hcm, { kind: "quan_nuoc" });
+  assert.ok(drinks.length > 0 && drinks.every((q) => q.category === "quan_nuoc"));
+  const eats = await data.foodNear(hcm, { kind: "quan_an" });
+  assert.ok(eats.length > 0 && eats.every((q) => q.category === "quan_an"));
+  assert.equal((await data.foodNear(hcm, { query: "zzzkhongcoquannay" })).length, 0);
+  const pho = await data.foodNear(hcm, { query: "phở" });
+  assert.ok(pho.length > 0 && pho.every((q) => /phở/i.test(`${q.name} ${q.tagline}`)), "phở chỉ ra quán phở");
+});
+
 test("Chọn vị trí: tìm được thành phố, tên tỉnh cũ và bỏ trùng", async () => {
   const { searchLocations } = await import("../docs/app/js/geo.js");
   const towns = (await data.loadPlaces()).filter((x) => x.isTown);

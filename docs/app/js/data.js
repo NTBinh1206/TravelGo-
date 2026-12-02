@@ -88,6 +88,8 @@ export async function loadFoods() {
       isFood: true,
     };
     f.dish = dishOf(f.name, f.tagline, category);
+    f.words = wordsOf(`${f.name} ${f.tagline}`);
+    f.plainWords = f.words.map(plain);
     f.stayMinutes = estimateStayMinutes(f.name, category);
     foods.push(f);
     byId.set(f.id, f);
@@ -119,8 +121,38 @@ export async function nearbyPlaces(center, radiusKm = NEARBY_RADIUS_KM) {
   return (worthy.length >= MIN_WORTHY_COUNT ? worthy : kept).slice(0, MAX_NEARBY);
 }
 
-/** Quán ăn uống trong 2 km, gần nhất trước, tối đa 60. */
-export async function foodNear(center) {
+/** Tách chữ thường, giữ dấu: "Phở Hùng · Món Việt" → ["phở", "hùng", "món", "việt"]. */
+function wordsOf(s) {
+  return (s || "").toLowerCase().normalize("NFC").split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+}
+
+/**
+ * Mức khớp của quán với chữ gõ vào (tên quán, loại món): 0 = không khớp, 1 = mọi chữ khớp phần đầu một từ
+ * (đang gõ dở "ca ph"), 2 = mọi chữ trùng trọn một từ. Chữ gõ có dấu thì so có dấu ("phở" không ra "phố"),
+ * gõ không dấu thì so bỏ dấu ("pho" ra cả "phở"). Trống thì khớp hết.
+ */
+export function foodMatch(f, query) {
+  const qs = wordsOf(query);
+  if (!qs.length) return 2;
+  const accented = f.words ?? wordsOf(`${f.name} ${f.tagline}`);
+  const bare = f.plainWords ?? accented.map(plain);
+  let level = 2;
+  for (const q of qs) {
+    const list = plain(q) !== q ? accented : bare;
+    if (list.includes(q)) continue;
+    if (!list.some((w) => w.startsWith(q))) return 0;
+    level = 1;
+  }
+  return level;
+}
+
+export const foodMatches = (f, query) => foodMatch(f, query) > 0;
+
+/**
+ * Quán trong 2 km, gần trước. [query] lọc theo tên quán, món ("phở", "ca phe");
+ * [kind] là "quan_an" hoặc "quan_nuoc" (null = tất cả). Lọc trên mọi quán trong 2 km rồi mới lấy 60.
+ */
+export async function foodNear(center, { query = "", kind = null } = {}) {
   const all = await loadFoods();
   const dLat = FOOD_RADIUS_KM / 111;
   const dLng = FOOD_RADIUS_KM / (111 * Math.max(0.1, Math.cos((center.lat * Math.PI) / 180)));
@@ -129,10 +161,14 @@ export async function foodNear(center) {
       (f) =>
         Math.abs(f.lat - center.lat) <= dLat &&
         Math.abs(f.lng - center.lng) <= dLng &&
-        distanceKm(f, center) <= FOOD_RADIUS_KM,
+        distanceKm(f, center) <= FOOD_RADIUS_KM &&
+        (!kind || f.category === kind),
     )
-    .sort((a, b) => distanceKm(a, center) - distanceKm(b, center))
-    .slice(0, MAX_FOOD);
+    .map((f) => ({ f, level: foodMatch(f, query), km: distanceKm(f, center) }))
+    .filter((x) => x.level > 0)
+    .sort((a, b) => b.level - a.level || a.km - b.km) // trùng trọn chữ trước, rồi gần trước
+    .slice(0, MAX_FOOD)
+    .map((x) => x.f);
 }
 
 /** Tìm không dấu trong bộ dữ liệu; ít hơn 5 kết quả thì hỏi thêm Nominatim (OpenStreetMap). */
