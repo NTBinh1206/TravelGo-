@@ -1,5 +1,6 @@
 package com.travelgo.app.ui.route
 
+import android.content.res.Configuration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.selection.selectable
 import android.content.ActivityNotFoundException
@@ -47,6 +48,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -168,17 +170,36 @@ fun SmartRouteScreen(viewModel: SmartRouteViewModel, onBack: () -> Unit) {
                 }
             }
         }
-        Column(Modifier.fillMaxWidth().background(Color.White).navigationBarsPadding()) {
-            HorizontalDivider(color = Border)
+        // Màn hình xoay ngang thấp: hai nút xếp cạnh nhau, để thanh dưới không chiếm nửa màn hình.
+        val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val startButton = @Composable { modifier: Modifier ->
             PrimaryButton(
                 text = "Bắt đầu dẫn đường",
                 icon = Icons.Outlined.NearMe,
                 enabled = !route?.order.isNullOrEmpty(),
                 onClick = { route?.let { openGoogleMaps(context, state.start, it.order, roundTrip) } },
-                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp),
+                modifier = modifier,
             )
-            TextButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
+        }
+        val editButton = @Composable { modifier: Modifier ->
+            TextButton(onClick = onBack, modifier = modifier) {
                 Text("Chỉnh sửa điểm", color = Blue, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            }
+        }
+        Column(Modifier.fillMaxWidth().background(Color.White).navigationBarsPadding()) {
+            HorizontalDivider(color = Border)
+            if (landscape) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                ) {
+                    startButton(Modifier.weight(1f))
+                    Spacer(Modifier.width(12.dp))
+                    editButton(Modifier)
+                }
+            } else {
+                startButton(Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp))
+                editButton(Modifier.fillMaxWidth())
             }
         }
     }

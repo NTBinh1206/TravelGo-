@@ -100,9 +100,11 @@ internal object OsmCategory {
         listOf("ho", "thac", "suoi", "rung", "vuon quoc gia", "khu bao ton", "song") to "thien_nhien",
     )
 
+    private val MARKS = Regex("\\p{InCombiningDiacriticalMarks}+")
+
     private fun plain(s: String): String =
         Normalizer.normalize(s, Normalizer.Form.NFD)
-            .replace("\\p{InCombiningDiacriticalMarks}+".toRegex(), "")
+            .replace(MARKS, "")
             .replace('đ', 'd').replace('Đ', 'D')
             .lowercase()
 }

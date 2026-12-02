@@ -1,6 +1,7 @@
 package com.travelgo.app.data.place
 
 import java.text.Normalizer
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Quán ăn, quán nước lấy từ OpenStreetMap (thẻ amenity=restaurant, cafe…).
@@ -12,6 +13,12 @@ import java.text.Normalizer
  * Phần này không dùng Android nên kiểm thử được bằng unit test thường (FoodPlacesTest).
  */
 object FoodPlaces {
+    /**
+     * Tạo sẵn một lần. Trước đây mỗi lần bỏ dấu lại tạo Regex mới, hàng chục nghìn lần, làm app đứng.
+     * Phải đứng đầu object: các danh sách từ khoá bên dưới dùng nó ngay lúc khởi tạo.
+     */
+    private val MARKS = Regex("\\p{M}+")
+
     /** Hai loại mới, dùng trong Place.category. */
     const val QUAN_AN = "quan_an"
     const val QUAN_NUOC = "quan_nuoc"
@@ -65,7 +72,7 @@ object FoodPlaces {
         return nameHas(tags["name"].orEmpty(), CLOSED_HINTS)
     }
 
-    private val CLOSED_HINTS = listOf("đã đóng cửa", "ngừng kinh doanh", "ngừng hoạt động", "tạm ngừng", "closed", "permanently closed")
+    private val CLOSED_HINTS = words("đã đóng cửa", "ngừng kinh doanh", "ngừng hoạt động", "tạm ngừng", "closed", "permanently closed")
 
     /**
      * "Tiệm trà sữa" / "Quán cà phê" nếu tên quán cho thấy vậy, null nếu không.
@@ -78,9 +85,11 @@ object FoodPlaces {
         else -> null
     }
 
-    private val TEA_HINTS = listOf("trà sữa", "milk tea", "milktea", "boba", "trà chanh", "trà trái cây")
-    private val COFFEE_HINTS = listOf("cà phê", "cafe", "café", "coffee", "caphe", "cf")
-    private val FOOD_WORDS = listOf(
+    private val TEA_LIST = listOf("trà sữa", "milk tea", "milktea", "boba", "trà chanh", "trà trái cây")
+    private val COFFEE_LIST = listOf("cà phê", "cafe", "café", "coffee", "caphe", "cf")
+    private val TEA_HINTS = Words(TEA_LIST)
+    private val COFFEE_HINTS = Words(COFFEE_LIST)
+    private val FOOD_WORDS = words(
         "nhà hàng", "quán ăn", "ẩm thực", "restaurant", "food", "foods", "kitchen", "bistro", "buffet", "pasta", "sushi",
         "bếp", "món", "điểm tâm", "chay", "vegetarian", "vegan",
     )
@@ -88,18 +97,27 @@ object FoodPlaces {
     /** Viết thường, bỏ dấu (đ → d), để so khớp tên quán gõ không dấu. */
     fun plain(s: String): String =
         Normalizer.normalize(s, Normalizer.Form.NFD)
-            .replace(Regex("\\p{M}+"), "")
+            .replace(MARKS, "")
             .replace('đ', 'd').replace('Đ', 'D')
             .lowercase()
+
+    /** Một nhóm từ khoá, giữ sẵn cả bản có dấu và bản bỏ dấu để khỏi bỏ dấu lại mỗi lần so. */
+    private class Words(list: List<String>) {
+        val accented: List<String> = list.map { Normalizer.normalize(it, Normalizer.Form.NFC).lowercase() }
+        val plain: List<String> = list.map { plain(it) }
+    }
+
+    private fun words(vararg w: String) = Words(w.toList())
 
     /**
      * [text] có chứa một trong [words] như một từ riêng. Từ khoá viết có dấu: "phở" khác "phố", "trà" khác "cá tra".
      * Riêng tên gõ không dấu ("Pho Hung") thì so theo bản bỏ dấu.
      */
-    private fun nameHas(text: String, words: List<String>): Boolean {
+    private fun nameHas(text: String, words: Words): Boolean {
         val accented = Normalizer.normalize(text, Normalizer.Form.NFC).lowercase()
-        val noMarks = plain(text).takeIf { it == accented }
-        return words.any { w -> hasWord(accented, w) || (noMarks != null && hasWord(noMarks, plain(w))) }
+        if (words.accented.any { hasWord(accented, it) }) return true
+        val noMarks = plain(text)
+        return noMarks == accented && words.plain.any { hasWord(noMarks, it) }
     }
 
     /** [word] xuất hiện như một từ riêng trong [text], không dính vào từ khác. */
@@ -122,27 +140,32 @@ object FoodPlaces {
         Dish.PIZZA, Dish.BURGER, Dish.GA_RAN, Dish.LAU_NUONG, Dish.HAI_SAN, Dish.BANH_MI, Dish.PHO_BUN, Dish.COM,
     )
 
-    private val DISH_HINTS: List<Pair<Dish, List<String>>> = listOf(
-        Dish.TRA_SUA to TEA_HINTS + listOf("trà", "tea"),
+    private val DISH_HINTS: List<Pair<Dish, Words>> = listOf(
+        Dish.TRA_SUA to Words(TEA_LIST + listOf("trà", "tea")),
         Dish.CA_PHE to COFFEE_HINTS,
-        Dish.BANH_NGOT to listOf("bánh ngọt", "bánh kem", "tiệm bánh", "bakery", "cake", "dessert", "tráng miệng", "chè"),
-        Dish.KEM to listOf("kem", "ice cream", "gelato"),
-        Dish.PIZZA to listOf("pizza", "món ý"),
-        Dish.BURGER to listOf("burger", "mcdonald's", "mcdonalds"),
-        Dish.GA_RAN to listOf("gà rán", "kfc", "lotteria", "jollibee", "popeyes", "texas chicken", "fried chicken"),
-        Dish.CHAY to listOf("chay", "vegetarian", "vegan"),
-        Dish.LAU_NUONG to listOf("lẩu", "nướng", "bbq", "hotpot", "nhậu", "bia"),
-        Dish.HAI_SAN to listOf("hải sản", "seafood", "ốc"),
-        Dish.BANH_MI to listOf("bánh mì", "bánh bao", "sandwich"),
-        Dish.PHO_BUN to listOf("phở", "bún", "mì", "miến", "hủ tiếu", "bánh canh", "noodle", "ramen", "udon"),
-        Dish.COM to listOf("cơm", "rice"),
+        Dish.BANH_NGOT to words("bánh ngọt", "bánh kem", "tiệm bánh", "bakery", "cake", "dessert", "tráng miệng", "chè"),
+        Dish.KEM to words("kem", "ice cream", "gelato"),
+        Dish.PIZZA to words("pizza", "món ý"),
+        Dish.BURGER to words("burger", "mcdonald's", "mcdonalds"),
+        Dish.GA_RAN to words("gà rán", "kfc", "lotteria", "jollibee", "popeyes", "texas chicken", "fried chicken"),
+        Dish.CHAY to words("chay", "vegetarian", "vegan"),
+        Dish.LAU_NUONG to words("lẩu", "nướng", "bbq", "hotpot", "nhậu", "bia"),
+        Dish.HAI_SAN to words("hải sản", "seafood", "ốc"),
+        Dish.BANH_MI to words("bánh mì", "bánh bao", "sandwich"),
+        Dish.PHO_BUN to words("phở", "bún", "mì", "miến", "hủ tiếu", "bánh canh", "noodle", "ramen", "udon"),
+        Dish.COM to words("cơm", "rice"),
     )
 
     /** Đoán nhóm món từ tên quán và nhãn (đã dịch từ cuisine). Không đoán được thì theo loại quán. */
-    fun dishOf(name: String, tagline: String, category: String): Dish {
-        DISH_HINTS.firstOrNull { (_, words) -> nameHas(name, words) || nameHas(tagline, words) }?.let { return it.first }
-        return if (category == QUAN_NUOC) Dish.NUOC else Dish.QUAN_AN
-    }
+    fun dishOf(name: String, tagline: String, category: String): Dish =
+        // Thẻ quán gọi hàm này mỗi lần vẽ lại (cuộn danh sách): nhớ kết quả để chỉ tính một lần cho mỗi quán.
+        dishCache.getOrPut("$name|$tagline|$category") {
+            if (dishCache.size > 5_000) dishCache.clear()
+            DISH_HINTS.firstOrNull { (_, words) -> nameHas(name, words) || nameHas(tagline, words) }?.first
+                ?: if (category == QUAN_NUOC) Dish.NUOC else Dish.QUAN_AN
+        }
+
+    private val dishCache = ConcurrentHashMap<String, Dish>()
 
     /** Thẻ cuisine của OSM có thể ghi nhiều món: "vietnamese;noodle". */
     fun cuisines(tags: Map<String, String>): List<String> =

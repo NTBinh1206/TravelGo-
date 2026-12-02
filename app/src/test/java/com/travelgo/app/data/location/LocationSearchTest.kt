@@ -53,4 +53,15 @@ class LocationSearchTest {
         assertEquals("Phường Sa Pa", searchLocations("sa pa", towns).first().name)
         assertTrue(searchLocations("xyz", towns).isEmpty())
     }
+
+    @Test fun emptyQuery_showsCurrentTownFirst() {
+        val phanThiet = GeoPoint(10.928, 108.102)
+        val r = withCurrentFirst(searchLocations("", towns), "", "Phan Thiết", phanThiet)
+        assertEquals("Phan Thiết", r.first().name)
+        assertEquals("Vị trí đang chọn", r.first().subtitle)
+        // Đang ở một tỉnh thành có sẵn trong danh sách, hoặc đang gõ tìm: giữ nguyên, không thêm dòng.
+        val provinces = searchLocations("", towns)
+        assertEquals(provinces, withCurrentFirst(provinces, "", "Đà Nẵng", GeoPoint.DEFAULT))
+        assertEquals(provinces, withCurrentFirst(provinces, "da", "Phan Thiết", phanThiet))
+    }
 }

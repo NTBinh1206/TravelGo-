@@ -78,7 +78,7 @@ fun LocationPickerScreen(
         if (result == GpsResult.Success) onPicked()
     }
 
-    val list = viewModel.options
+    val list = viewModel.shownOptions(currentName)
 
     Column(Modifier.fillMaxSize().background(Background).statusBarsPadding()) {
         CenterHeader(title = "Chọn vị trí", onBack = onBack)

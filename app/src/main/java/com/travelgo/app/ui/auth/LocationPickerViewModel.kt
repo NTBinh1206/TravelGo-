@@ -10,6 +10,7 @@ import com.travelgo.app.data.location.LocationOption
 import com.travelgo.app.data.location.LocationProvider
 import com.travelgo.app.data.location.Town
 import com.travelgo.app.data.location.searchLocations
+import com.travelgo.app.data.location.withCurrentFirst
 import com.travelgo.app.data.place.PlaceRepository
 import com.travelgo.app.di.AppContainer
 import kotlinx.coroutines.Dispatchers
@@ -44,6 +45,10 @@ class LocationPickerViewModel(
 
     /** Tên vị trí đang chọn, để đánh dấu trong danh sách. */
     val currentName: StateFlow<String?> = location.placeName
+
+    /** Danh sách hiện ra: như [options], ô trống thì thêm vị trí đang chọn lên đầu nếu nó không phải tỉnh thành. */
+    fun shownOptions(name: String?): List<LocationOption> =
+        withCurrentFirst(options, query, name, location.currentLocation.value)
 
     init {
         viewModelScope.launch {
