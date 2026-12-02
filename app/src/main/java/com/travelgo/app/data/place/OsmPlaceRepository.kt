@@ -42,6 +42,8 @@ class OsmPlaceRepository(
     private val wikiCache = ConcurrentHashMap<String, WikiInfo>()
     private val nominatimCache = ConcurrentHashMap<String, CacheEntry>()
     private val foodCache = ConcurrentHashMap<String, Pair<Long, List<Place>>>()
+    // Mọi quán trong 2 km đã phân loại, cho ô tìm quán: gõ tiếp chữ khác không phải phân loại lại.
+    private val allFoodCache = ConcurrentHashMap<String, Pair<Long, List<Place>>>()
 
     private val nominatimLock = Mutex()
     /**
@@ -190,6 +192,24 @@ class OsmPlaceRepository(
         } finally {
             foodInFlight.remove(key, request) // xong hoặc lỗi thì lần sau hỏi lại từ đầu
         }
+    }
+
+    /**
+     * Ô tìm quán ở mục Ăn uống: lọc trên MỌI quán trong 2 km (TP.HCM hơn 1.000 quán), không chỉ 60 quán gần nhất,
+     * để gõ "phở" vẫn ra quán phở xa hơn. Phân loại và lọc đều ở luồng nền.
+     */
+    override suspend fun searchFood(center: GeoPoint, query: String): List<Place> {
+        val bundled = foodDataset.near(center, FoodPlaces.RADIUS_M / 1000.0)
+        // Ngoài vùng có sẵn dữ liệu: lọc trong các quán hỏi được từ Overpass.
+        if (bundled.isEmpty()) return FoodSearch.filter(getFoodPlaces(center), query, center)
+        val key = String.format(Locale.US, "%.2f,%.2f", center.lat, center.lng)
+        val all = allFoodCache[key]?.takeIf { (time, _) -> now() - time < CACHE_TTL_MS }?.second
+            ?: withContext(Dispatchers.Default) { bundled.mapNotNull { it.toFoodPlace() } }
+                .also { allFoodCache[key] = now() to it }
+        val found = withContext(Dispatchers.Default) { FoodSearch.filter(all, query, center) }
+        found.forEach { byId[it.id] = it }
+        Log.d(TAG, "Tìm quán \"$query\": ${found.size} quán quanh $center")
+        return found
     }
 
     private suspend fun fetchFood(center: GeoPoint, key: String): List<Place> {
