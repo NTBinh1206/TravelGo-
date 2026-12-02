@@ -67,6 +67,7 @@ class FoodSearchUiTest {
             val list = (s.places as? LoadState.Ready)?.data
             throw AssertionError(
                 "Chờ \"$query\" quá ${TIMEOUT_MS / 1000} giây. Lúc đó: isFood=${s.isFood}, foodQuery=\"${s.foodQuery}\", " +
+                    "ô nhập=\"${vm.foodQuery}\", " +
                     "places=${s.places::class.simpleName}, ${list?.size} quán: ${list?.take(4)?.map { it.name }}",
                 e,
             )

@@ -41,6 +41,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -99,6 +100,12 @@ fun ExploreScreen(
     val openPlace: (Place) -> Unit = { place ->
         if (FoodPlaces.isFood(place.category)) selectedFood = place else onOpenPlace(place.id)
     }
+    // Xoá chữ tìm quán: đóng bàn phím trước, nếu không bàn phím còn giữ chữ cũ và có thể gửi trả lại ô nhập.
+    val focusManager = LocalFocusManager.current
+    val clearFoodQuery: () -> Unit = {
+        focusManager.clearFocus()
+        viewModel.onFoodQueryChange("")
+    }
     val emptyText = when {
         state.isFood && state.foodQuery.isNotEmpty() ->
             "Không có quán nào khớp “${state.foodQuery}” trong 2 km quanh bạn. Thử tên món khác, ví dụ “cơm”, “bún”, “trà sữa”."
@@ -116,6 +123,7 @@ fun ExploreScreen(
             onOpenPlace = openPlace,
             emptyText = emptyText,
             onChangeLocation = onChangeLocation,
+            clearFoodQuery = clearFoodQuery,
         )
     } else {
         LazyColumn(
@@ -163,7 +171,7 @@ fun ExploreScreen(
                     onRetry = viewModel::retry,
                     emptyText = emptyText,
                     emptyAction = {
-                        if (state.isFood && state.foodQuery.isNotEmpty()) EmptyActionButton("Xoá chữ tìm") { viewModel.onFoodQueryChange("") }
+                        if (state.isFood && state.foodQuery.isNotEmpty()) EmptyActionButton("Xoá chữ tìm", clearFoodQuery)
                         else EmptyActionButton("Chọn vị trí khác", onChangeLocation)
                     },
                 )
@@ -255,6 +263,7 @@ private fun ExploreMapContent(
     onOpenPlace: (Place) -> Unit,
     emptyText: String,
     onChangeLocation: () -> Unit,
+    clearFoodQuery: () -> Unit,
 ) {
     val shown = state.places.dataOrNull.orEmpty()
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -290,7 +299,7 @@ private fun ExploreMapContent(
                         onRetry = viewModel::retry,
                         emptyText = emptyText,
                         emptyAction = {
-                        if (state.isFood && state.foodQuery.isNotEmpty()) EmptyActionButton("Xoá chữ tìm") { viewModel.onFoodQueryChange("") }
+                        if (state.isFood && state.foodQuery.isNotEmpty()) EmptyActionButton("Xoá chữ tìm", clearFoodQuery)
                         else EmptyActionButton("Chọn vị trí khác", onChangeLocation)
                     },
                     )
