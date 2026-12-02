@@ -37,9 +37,11 @@ interface PlaceRepository {
 }
 
 private fun res(name: String) = "android.resource://com.travelgo.app/drawable/$name"
+private val ACCENT_MARKS = Regex("\\p{InCombiningDiacriticalMarks}+")
+
 private fun String.removeAccents(): String =
     Normalizer.normalize(this, Normalizer.Form.NFD)
-        .replace("\\p{InCombiningDiacriticalMarks}+".toRegex(), "")
+        .replace(ACCENT_MARKS, "")
         .replace('đ', 'd')
         .replace('Đ', 'D')
 /** Dữ liệu giả để dựng giao diện khi chưa nối API. Ảnh lấy từ bản thiết kế. */

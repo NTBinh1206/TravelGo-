@@ -3,9 +3,12 @@ package com.travelgo.app.data.place
 
 import java.text.Normalizer
 
+/** Tạo sẵn một lần: tạo Regex trong hàm được gọi nhiều lần làm app giật. */
+private val STAY_MARKS = Regex("\\p{InCombiningDiacriticalMarks}+")
+
 private fun String.plain(): String =
     Normalizer.normalize(this, Normalizer.Form.NFD)
-        .replace("\\p{InCombiningDiacriticalMarks}+".toRegex(), "")
+        .replace(STAY_MARKS, "")
         .replace('đ', 'd')
         .replace('Đ', 'D')
         .lowercase()

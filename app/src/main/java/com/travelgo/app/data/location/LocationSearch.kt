@@ -111,3 +111,13 @@ fun searchLocations(query: String, towns: List<Town>, maxTowns: Int = 8): List<L
     }
     return provinces + old + out
 }
+
+/**
+ * Ô tìm kiếm trống thì danh sách chỉ có 34 tỉnh thành. Nếu vị trí đang chọn là một thành phố, thị xã
+ * (ví dụ Phan Thiết) thì không có trong đó, người dùng không thấy mình đang ở đâu: đưa nó lên đầu danh sách.
+ */
+fun withCurrentFirst(options: List<LocationOption>, query: String, name: String?, center: GeoPoint?): List<LocationOption> {
+    if (query.isNotBlank() || name.isNullOrBlank() || center == null) return options
+    if (options.any { it.name == name }) return options
+    return listOf(LocationOption(name, center, "Vị trí đang chọn")) + options
+}

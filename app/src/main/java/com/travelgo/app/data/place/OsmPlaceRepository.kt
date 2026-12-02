@@ -58,7 +58,8 @@ class OsmPlaceRepository(
 
     // ---------------- Gần bạn ----------------
 
-    override suspend fun getNearbyPlaces(center: GeoPoint, radiusKm: Int): List<Place> {
+    // Lọc, chấm điểm vài nghìn điểm: làm ở luồng nền (Dispatchers.Default) để giao diện không bị đứng.
+    override suspend fun getNearbyPlaces(center: GeoPoint, radiusKm: Int): List<Place> = withContext(Dispatchers.Default) {
         val raw = dataset.all().asSequence()
             .filter { !it.isTown }
             .filter { it.distanceTo(center) <= radiusKm }
@@ -70,7 +71,7 @@ class OsmPlaceRepository(
         val worthy = raw.filter { it.rank() >= MIN_WORTHY_SCORE }
         val places = buildPlaces((if (worthy.size >= MIN_WORTHY_COUNT) worthy else raw).take(MAX_NEARBY), nearMe = true)
         Log.d(TAG, "Gần bạn: ${places.size} điểm quanh $center (bán kính $radiusKm km)")
-        return places
+        places
     }
 
     // ---------------- Tìm kiếm ----------------
@@ -82,17 +83,20 @@ class OsmPlaceRepository(
         val words = q.split(' ').filter { it.isNotBlank() }
 
         // 1. Tìm ngay trong bộ dữ liệu: tên chứa đủ mọi từ đã gõ (không dấu).
-        val local = dataset.all().asSequence()
-            .filter { e -> words.all { e.plainName.contains(it) } }
-            .sortedWith(
-                compareByDescending<PlaceDataset.Entry> { it.plainName == q }   // trùng hẳn tên
-                    .thenByDescending { it.plainName.startsWith(q) }          // bắt đầu bằng từ khoá
-                    .thenByDescending { it.isTown }                           // thành phố lên trước
-                    .thenBy { it.distanceTo(me) / 50 + (5 - it.score) },             // gần + nổi bật
-            )
-            .take(MAX_SEARCH)
-            .map { it.toRaw() }
-            .toList()
+        val entries = dataset.all()
+        val local = withContext(Dispatchers.Default) {
+            entries.asSequence()
+                .filter { e -> words.all { e.plainName.contains(it) } }
+                .sortedWith(
+                    compareByDescending<PlaceDataset.Entry> { it.plainName == q }   // trùng hẳn tên
+                        .thenByDescending { it.plainName.startsWith(q) }          // bắt đầu bằng từ khoá
+                        .thenByDescending { it.isTown }                           // thành phố lên trước
+                        .thenBy { it.distanceTo(me) / 50 + (5 - it.score) },             // gần + nổi bật
+                )
+                .take(MAX_SEARCH)
+                .map { it.toRaw() }
+                .toList()
+        }
 
         // 2. Ít kết quả quá thì hỏi thêm Nominatim. Mất mạng mà vẫn có kết quả trong máy thì bỏ qua lỗi.
         val online = if (local.size >= MIN_LOCAL_RESULTS) {
@@ -163,9 +167,15 @@ class OsmPlaceRepository(
         // Có sẵn trong app (assets/food_vn.tsv) thì dùng luôn, không cần mạng.
         val bundled = foodDataset.near(center, FoodPlaces.RADIUS_M / 1000.0)
         if (bundled.isNotEmpty()) {
-            val places = bundled.mapNotNull { it.toFoodPlace() }
-                .sortedBy { center.distanceKmTo(it.location) }
-                .take(FoodPlaces.MAX_RESULTS)
+            // Xếp theo khoảng cách trước rồi mới phân loại, dừng khi đủ 60 quán: TP.HCM có hơn 1.000 quán
+            // trong 2 km, phân loại hết ở luồng giao diện từng làm app đứng khoảng 10 giây.
+            val places = withContext(Dispatchers.Default) {
+                bundled.sortedBy { center.distanceKmTo(GeoPoint(it.lat, it.lng)) }
+                    .asSequence()
+                    .mapNotNull { it.toFoodPlace() }
+                    .take(FoodPlaces.MAX_RESULTS)
+                    .toList()
+            }
             places.forEach { byId[it.id] = it }
             foodCache[key] = now() to places
             return places
@@ -383,7 +393,7 @@ class OsmPlaceRepository(
         // Cột wikipedia: "vi:Tên bài" (bài Wikipedia) hoặc "Q123" (chỉ có mã Wikidata). Dùng để lấy ảnh khi thiếu.
         tags = when {
             wikipedia.isBlank() -> emptyMap()
-            wikipedia.matches(Regex("Q\\d+")) -> mapOf("wikidata" to wikipedia)
+            wikipedia.matches(WIKIDATA_ID) -> mapOf("wikidata" to wikipedia)
             else -> mapOf("wikipedia" to wikipedia)
         },
         address = address,
@@ -460,6 +470,7 @@ class OsmPlaceRepository(
 
     private companion object {
         const val TAG = "TravelGo"
+        val WIKIDATA_ID = Regex("Q\\d+")
         const val MAX_NEARBY = 60
         const val MAX_SEARCH = 20
         const val MIN_WORTHY_SCORE = 3.0   // dưới mức này coi là "điểm quá nhỏ"

@@ -98,10 +98,12 @@ internal class PlaceDataset(private val context: Context) {
         /** Tên (đã bỏ dấu) chứa các từ này là cửa hàng / công ty, không phải điểm du lịch. Giữ giống tools/build_places_vn.py. */
         private val NOT_A_SIGHT = Regex("\\b(salon|hair|karaoke|massage|nails?|cong ty|cua hang|nha nghi)\\b")
 
+        private val MARKS = Regex("\\p{InCombiningDiacriticalMarks}+")
+
         /** Viết thường, bỏ dấu, "đ" -> "d": "Đà Lạt" -> "da lat". */
         fun plain(s: String): String =
             Normalizer.normalize(s, Normalizer.Form.NFD)
-                .replace("\\p{InCombiningDiacriticalMarks}+".toRegex(), "")
+                .replace(MARKS, "")
                 .replace('đ', 'd').replace('Đ', 'D')
                 .lowercase()
                 .trim()

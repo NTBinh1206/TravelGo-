@@ -28,6 +28,9 @@ data class GeoPoint(val lat: Double, val lng: Double) {
 
 private val viLocale: Locale = Locale.forLanguageTag("vi")
 
-/** 2.1 -> "2,1 km"; 24.3 -> "24 km" */
-fun formatKm(km: Double): String =
-    if (km >= 10) String.format(viLocale, "%.0f km", km) else String.format(viLocale, "%.1f km", km)
+/** 2.1 -> "2,1 km"; 24.3 -> "24 km"; 0.02 -> "Dưới 100 m" (trước đây hiện "0,0 km", trông như lỗi). */
+fun formatKm(km: Double): String = when {
+    km < 0.1 -> "Dưới 100 m"
+    km >= 10 -> String.format(viLocale, "%.0f km", km)
+    else -> String.format(viLocale, "%.1f km", km)
+}
