@@ -56,10 +56,20 @@ class FoodSearchUiTest {
      */
     private fun waitForResult(query: String, ok: (List<Place>) -> Boolean): Long {
         val start = System.currentTimeMillis()
-        rule.waitUntil(TIMEOUT_MS) {
+        try {
+            rule.waitUntil(TIMEOUT_MS) {
+                val s = vm.uiState.value
+                val list = (s.places as? LoadState.Ready)?.data
+                s.isFood && s.foodQuery == query && list != null && ok(list)
+            }
+        } catch (e: Throwable) {
             val s = vm.uiState.value
             val list = (s.places as? LoadState.Ready)?.data
-            s.isFood && s.foodQuery == query && list != null && ok(list)
+            throw AssertionError(
+                "Chờ \"$query\" quá ${TIMEOUT_MS / 1000} giây. Lúc đó: isFood=${s.isFood}, foodQuery=\"${s.foodQuery}\", " +
+                    "places=${s.places::class.simpleName}, ${list?.size} quán: ${list?.take(4)?.map { it.name }}",
+                e,
+            )
         }
         rule.waitForIdle()
         return System.currentTimeMillis() - start
