@@ -42,6 +42,9 @@ class OsmPlaceRepository(
     private val wikiCache = ConcurrentHashMap<String, WikiInfo>()
     private val nominatimCache = ConcurrentHashMap<String, CacheEntry>()
     private val foodCache = ConcurrentHashMap<String, Pair<Long, List<Place>>>()
+    // Mọi quán trong 2 km đã phân loại, cho ô tìm quán: gõ tiếp chữ khác không phải phân loại lại.
+    private val allFoodCache = ConcurrentHashMap<String, Pair<Long, List<Place>>>()
+    private val allFoodJobs = ConcurrentHashMap<String, Deferred<List<Place>>>()
 
     private val nominatimLock = Mutex()
     /**
@@ -190,6 +193,50 @@ class OsmPlaceRepository(
         } finally {
             foodInFlight.remove(key, request) // xong hoặc lỗi thì lần sau hỏi lại từ đầu
         }
+    }
+
+    /**
+     * Ô tìm quán ở mục Ăn uống: lọc trên MỌI quán trong 2 km (TP.HCM hơn 1.000 quán), không chỉ 60 quán gần nhất,
+     * để gõ "phở" vẫn ra quán phở xa hơn. Phân loại và lọc đều ở luồng nền.
+     */
+    override suspend fun searchFood(center: GeoPoint, query: String): List<Place> {
+        // Ngoài vùng có sẵn dữ liệu: lọc trong các quán hỏi được từ Overpass.
+        val all = allFoodNear(center) ?: return FoodSearch.filter(getFoodPlaces(center), query, center)
+        val found = withContext(Dispatchers.Default) { FoodSearch.filter(all, query, center) }
+        found.forEach { byId[it.id] = it }
+        Log.d(TAG, "Tìm quán \"$query\": ${found.size} quán quanh $center")
+        return found
+    }
+
+    override suspend fun prepareFoodSearch(center: GeoPoint) {
+        runCatching { allFoodNear(center) }
+    }
+
+    /**
+     * Mọi quán trong 2 km đã phân loại và tách từ sẵn để tìm. Lần đầu mất vài giây trên máy yếu, nên làm ngầm ngay
+     * khi mở mục Ăn uống ([prepareFoodSearch]); ô tìm gọi tới thì chờ đúng việc đang làm đó, không làm lại.
+     * null = chỗ này không có trong dữ liệu đóng sẵn.
+     */
+    private suspend fun allFoodNear(center: GeoPoint): List<Place>? {
+        val bundled = foodDataset.near(center, FoodPlaces.RADIUS_M / 1000.0)
+        if (bundled.isEmpty()) return null
+        val key = String.format(Locale.US, "%.2f,%.2f", center.lat, center.lng)
+        allFoodCache[key]?.takeIf { (time, _) -> now() - time < CACHE_TTL_MS }?.let { return it.second }
+        val job = allFoodJobs.computeIfAbsent(key) {
+            scope.async(Dispatchers.Default, start = CoroutineStart.LAZY) {
+                try {
+                    val started = now()
+                    val all = bundled.mapNotNull { it.toFoodPlace() }
+                    FoodSearch.warmUp(all)
+                    allFoodCache[key] = now() to all
+                    Log.d(TAG, "Chuẩn bị tìm quán: ${all.size} quán quanh $center trong ${now() - started} ms")
+                    all
+                } finally {
+                    allFoodJobs.remove(key) // xong hoặc lỗi thì lần sau làm lại từ đầu
+                }
+            }
+        }
+        return job.await()
     }
 
     private suspend fun fetchFood(center: GeoPoint, key: String): List<Place> {

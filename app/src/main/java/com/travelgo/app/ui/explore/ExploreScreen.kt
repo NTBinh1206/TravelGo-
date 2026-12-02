@@ -41,6 +41,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -99,7 +100,15 @@ fun ExploreScreen(
     val openPlace: (Place) -> Unit = { place ->
         if (FoodPlaces.isFood(place.category)) selectedFood = place else onOpenPlace(place.id)
     }
+    // Xoá chữ tìm quán: đóng bàn phím trước, nếu không bàn phím còn giữ chữ cũ và có thể gửi trả lại ô nhập.
+    val focusManager = LocalFocusManager.current
+    val clearFoodQuery: () -> Unit = {
+        focusManager.clearFocus()
+        viewModel.onFoodQueryChange("")
+    }
     val emptyText = when {
+        state.isFood && state.foodQuery.isNotEmpty() ->
+            "Không có quán nào khớp “${state.foodQuery}” trong 2 km quanh bạn. Thử tên món khác, ví dụ “cơm”, “bún”, “trà sữa”."
         state.isFood -> "Chưa tìm thấy quán ăn, quán nước nào trong 2 km quanh bạn trên OpenStreetMap."
         category != null -> "Không có địa điểm nào thuộc loại này quanh bạn."
         else -> NO_NEARBY_TEXT
@@ -114,6 +123,7 @@ fun ExploreScreen(
             onOpenPlace = openPlace,
             emptyText = emptyText,
             onChangeLocation = onChangeLocation,
+            clearFoodQuery = clearFoodQuery,
         )
     } else {
         LazyColumn(
@@ -136,7 +146,14 @@ fun ExploreScreen(
                         if (state.isFood) "Ăn uống quanh bạn" else "Địa điểm phổ biến",
                         color = Navy, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f),
                     )
-                    Text(if (state.isFood) "${shown.size} quán" else "${shown.size} địa điểm", color = Muted, fontSize = 14.sp)
+                    Text(
+                        when {
+                            state.isFood && state.foodQuery.isNotEmpty() -> "${shown.size} quán khớp"
+                            state.isFood -> "${shown.size} quán"
+                            else -> "${shown.size} địa điểm"
+                        },
+                        color = Muted, fontSize = 14.sp,
+                    )
                 }
             }
             if (state.isFood && shown.isNotEmpty()) {
@@ -153,7 +170,10 @@ fun ExploreScreen(
                     state = state.places,
                     onRetry = viewModel::retry,
                     emptyText = emptyText,
-                    emptyAction = { EmptyActionButton("Chọn vị trí khác", onChangeLocation) },
+                    emptyAction = {
+                        if (state.isFood && state.foodQuery.isNotEmpty()) EmptyActionButton("Xoá chữ tìm", clearFoodQuery)
+                        else EmptyActionButton("Chọn vị trí khác", onChangeLocation)
+                    },
                 )
             }
             items(shown, key = { it.id }) { place ->
@@ -196,11 +216,20 @@ private fun ExploreFilters(
                 onClick = onToggleMap,
             )
         }
-        SearchBarButton(
-            placeholder = "Tìm địa điểm, thành phố",
-            onClick = onOpenSearch,
-            trailing = { SquareIconButton(Icons.Outlined.Tune, contentDescription = "Bộ lọc", onClick = onOpenSearch, size = 40.dp) },
-        )
+        if (state.isFood) {
+            // Mục Ăn uống: ô tìm quán ngay tại chỗ (màn Tìm kiếm chỉ tìm điểm du lịch, thành phố).
+            SearchInput(
+                value = viewModel.foodQuery,
+                onValueChange = viewModel::onFoodQueryChange,
+                placeholder = "Tìm quán, món: phở, cà phê, ốc...",
+            )
+        } else {
+            SearchBarButton(
+                placeholder = "Tìm địa điểm, thành phố",
+                onClick = onOpenSearch,
+                trailing = { SquareIconButton(Icons.Outlined.Tune, contentDescription = "Bộ lọc", onClick = onOpenSearch, size = 40.dp) },
+            )
+        }
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -234,6 +263,7 @@ private fun ExploreMapContent(
     onOpenPlace: (Place) -> Unit,
     emptyText: String,
     onChangeLocation: () -> Unit,
+    clearFoodQuery: () -> Unit,
 ) {
     val shown = state.places.dataOrNull.orEmpty()
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -268,7 +298,10 @@ private fun ExploreMapContent(
                         state = state.places,
                         onRetry = viewModel::retry,
                         emptyText = emptyText,
-                        emptyAction = { EmptyActionButton("Chọn vị trí khác", onChangeLocation) },
+                        emptyAction = {
+                        if (state.isFood && state.foodQuery.isNotEmpty()) EmptyActionButton("Xoá chữ tìm", clearFoodQuery)
+                        else EmptyActionButton("Chọn vị trí khác", onChangeLocation)
+                    },
                     )
                 }
             }

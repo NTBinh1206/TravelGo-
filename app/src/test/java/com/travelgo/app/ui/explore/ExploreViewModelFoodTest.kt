@@ -73,6 +73,26 @@ class ExploreViewModelFoodTest {
         assertEquals(listOf("f2"), places.map { it.id })
     }
 
+    @Test fun foodQuery_findsByNameOrDish_andClearingShowsAllAgain() = runTest {
+        val vm = newViewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        vm.selectCategory(FOOD_GROUP)
+        advanceUntilIdle()
+
+        vm.onFoodQueryChange("phở ")
+        advanceUntilIdle()
+        assertEquals("phở", vm.uiState.value.foodQuery)
+        assertEquals(listOf("f1"), vm.uiState.value.places.dataOrNull!!.map { it.id })
+
+        vm.onFoodQueryChange("ca phe")
+        advanceUntilIdle()
+        assertEquals(listOf("f2"), vm.uiState.value.places.dataOrNull!!.map { it.id })
+
+        vm.onFoodQueryChange("")
+        advanceUntilIdle()
+        assertEquals(3, vm.uiState.value.places.dataOrNull!!.size)
+    }
+
     @Test fun reportedClosed_isHidden_rightAway() = runTest {
         val vm = newViewModel()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }

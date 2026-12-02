@@ -25,6 +25,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.FormatListBulleted
 import androidx.compose.material.icons.outlined.Close
@@ -171,8 +175,15 @@ fun SearchResultScreen(
     }
 }
 
+/** Ô nhập tìm kiếm. Dùng ở màn Tìm kiếm và ô tìm quán của mục Ăn uống (Khám phá). */
 @Composable
-private fun SearchInput(value: String, onValueChange: (String) -> Unit, modifier: Modifier = Modifier) {
+internal fun SearchInput(
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    placeholder: String = "biển đẹp gần Đà Nẵng",
+) {
+    val focus = LocalFocusManager.current
     val shape = RoundedCornerShape(18.dp)
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -187,11 +198,14 @@ private fun SearchInput(value: String, onValueChange: (String) -> Unit, modifier
         Icon(Icons.Outlined.Search, contentDescription = null, tint = Muted, modifier = Modifier.size(24.dp))
         Spacer(Modifier.width(12.dp))
         Box(Modifier.weight(1f)) {
-            if (value.isEmpty()) Text("biển đẹp gần Đà Nẵng", color = Muted.copy(alpha = 0.8f), fontSize = 16.sp)
+            if (value.isEmpty()) Text(placeholder, color = Muted.copy(alpha = 0.8f), fontSize = 16.sp, maxLines = 1)
             BasicTextField(
                 value = value,
                 onValueChange = onValueChange,
                 singleLine = true,
+                // Nút tìm trên bàn phím: đóng bàn phím (kết quả đã tự hiện khi gõ).
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
                 textStyle = TextStyle(color = Navy, fontSize = 16.sp),
                 cursorBrush = SolidColor(Blue),
                 modifier = Modifier.fillMaxWidth(),
