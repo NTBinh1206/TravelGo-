@@ -114,11 +114,23 @@ object FoodPlaces {
      * Riêng tên gõ không dấu ("Pho Hung") thì so theo bản bỏ dấu.
      */
     private fun nameHas(text: String, words: Words): Boolean {
-        val accented = Normalizer.normalize(text, Normalizer.Form.NFC).lowercase()
+        val (accented, noMarks) = normalized(text)
         if (words.accented.any { hasWord(accented, it) }) return true
-        val noMarks = plain(text)
         return noMarks == accented && words.plain.any { hasWord(noMarks, it) }
     }
+
+    /**
+     * Bản viết thường có dấu và bản bỏ dấu của [text], nhớ lại để dùng lần sau. Một quán được so với nhiều nhóm
+     * từ khoá (đóng cửa, trà sữa, cà phê, món…), trước đây mỗi lần lại bỏ dấu tên quán từ đầu.
+     */
+    private fun normalized(text: String): Pair<String, String> =
+        normCache[text] ?: Pair(Normalizer.normalize(text, Normalizer.Form.NFC).lowercase(), plain(text)).also {
+            if (normCache.size > MAX_NORM_CACHE) normCache.clear()
+            normCache[text] = it
+        }
+
+    private val normCache = ConcurrentHashMap<String, Pair<String, String>>()
+    private const val MAX_NORM_CACHE = 40_000
 
     /** [word] xuất hiện như một từ riêng trong [text], không dính vào từ khác. */
     private fun hasWord(text: String, word: String): Boolean {

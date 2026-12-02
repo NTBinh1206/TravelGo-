@@ -75,7 +75,8 @@ class FoodSearchUiTest {
         waitForResult("") { it.isNotEmpty() }
         val all = shown()
         rule.onNodeWithText("${all.size} quán").assertExists()
-        pause()
+        // Người dùng xem danh sách vài giây rồi mới bấm ô tìm; trong lúc đó app chuẩn bị ngầm cho việc tìm quán.
+        Thread.sleep(USER_LOOKS_MS)
 
         // Gõ có dấu: chỉ ra quán có chữ "phở"
         val box = rule.onNode(hasSetTextAction())
@@ -112,5 +113,6 @@ class FoodSearchUiTest {
         const val TAG = "FoodSearchUiTest"
         const val TIMEOUT_MS = 20_000L
         const val MAX_WAIT_MS = 5_000L
+        const val USER_LOOKS_MS = 3_000L
     }
 }

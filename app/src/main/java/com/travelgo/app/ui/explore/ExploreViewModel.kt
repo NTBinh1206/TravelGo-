@@ -114,7 +114,12 @@ class ExploreViewModel(
         .flatMapLatest { (center, wanted, q) ->
             when {
                 !wanted -> flowOf(LoadState.Loading)
-                q.isEmpty() -> loadFlow { placeRepository.getFoodPlaces(center) }
+                q.isEmpty() -> loadFlow {
+                    placeRepository.getFoodPlaces(center).also {
+                        // Chuẩn bị ngầm cho ô tìm quán trong lúc người dùng xem danh sách.
+                        viewModelScope.launch { placeRepository.prepareFoodSearch(center) }
+                    }
+                }
                 else -> loadFlow {
                     delay(FOOD_SEARCH_DEBOUNCE_MS) // gõ tiếp trong lúc chờ thì lần tìm này bị huỷ
                     placeRepository.searchFood(center, q)

@@ -33,6 +33,9 @@ interface PlaceRepository {
     suspend fun searchFood(center: GeoPoint, query: String): List<Place> =
         FoodSearch.filter(getFoodPlaces(center), query, center)
 
+    /** Chuẩn bị sẵn cho ô tìm quán (gọi ngầm khi vừa mở mục Ăn uống) để lần gõ đầu ra kết quả ngay. */
+    suspend fun prepareFoodSearch(center: GeoPoint) {}
+
     /**
      * Ảnh + đoạn giới thiệu từ Wikipedia của một điểm, cho màn Chi tiết địa điểm.
      * null nếu điểm không có bài Wikipedia, hoặc mất mạng.
