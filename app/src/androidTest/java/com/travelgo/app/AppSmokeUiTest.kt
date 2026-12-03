@@ -6,7 +6,6 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasScrollAction
@@ -175,7 +174,7 @@ class AppSmokeUiTest {
             waitText("về Gần bạn khi mất mạng", "Lên lộ trình thông minh", 15_000, substring = true)
             // Cùng 5 điểm thì app dùng lại số đường bộ đã tải (đúng, không cần mạng). Bỏ chọn 1 điểm để
             // app phải hỏi máy chủ cho bộ điểm mới, lúc này mất mạng nên phải tự chuyển sang ước lượng.
-            rule.onAllNodes(hasContentDescription("Đã chọn") and hasClickAction()).onFirst().performClick()
+            rule.onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Đã chọn cho lộ trình")).onFirst().performClick()
             waitText("bỏ chọn còn 4 điểm", "(4 điểm)", 5_000, substring = true)
             node("Lên lộ trình thông minh", substring = true).performClick()
             val offMs = waitText("lộ trình khi mất mạng", "đang là ước lượng", 40_000, substring = true)
