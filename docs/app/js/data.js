@@ -61,6 +61,30 @@ export async function loadPlaces() {
   return places;
 }
 
+/** Một quán từ thẻ OSM (file food_vn.tsv hoặc Overpass). Không phải quán, hoặc quán đã đóng, thì trả về null. */
+function makeFood(id, name, tags, lat, lng, address) {
+  const category = foodCategory(tags);
+  if (!category) return null;
+  const f = {
+    id,
+    name,
+    category,
+    lat,
+    lng,
+    address,
+    tagline: foodTagline(tags),
+    score: 3,
+    imageUrl: "",
+    isFood: true,
+  };
+  f.dish = dishOf(f.name, f.tagline, category);
+  f.words = wordsOf(`${f.name} ${f.tagline}`);
+  f.plainWords = f.words.map(plain);
+  f.stayMinutes = estimateStayMinutes(f.name, category);
+  byId.set(f.id, f);
+  return f;
+}
+
 /** Đọc food_vn.tsv: id, name, amenity, cuisine, address, lat, lng. Quán đã đóng hoặc không phải quán thì bỏ. */
 export async function loadFoods() {
   if (foods) return foods;
@@ -73,28 +97,83 @@ export async function loadFoods() {
     if (Number.isNaN(lat) || Number.isNaN(lng)) continue;
     const tags = { name: c[1], amenity: c[2] };
     if (c[3]) tags.cuisine = c[3];
-    const category = foodCategory(tags);
-    if (!category) continue;
-    const f = {
-      id: c[0],
-      name: c[1],
-      category,
-      lat,
-      lng,
-      address: c[4],
-      tagline: foodTagline(tags),
-      score: 3,
-      imageUrl: "",
-      isFood: true,
-    };
-    f.dish = dishOf(f.name, f.tagline, category);
-    f.words = wordsOf(`${f.name} ${f.tagline}`);
-    f.plainWords = f.words.map(plain);
-    f.stayMinutes = estimateStayMinutes(f.name, category);
-    foods.push(f);
-    byId.set(f.id, f);
+    const f = makeFood(c[0], c[1], tags, lat, lng, c[4]);
+    if (f) foods.push(f);
   }
   return foods;
+}
+
+// File food_vn.tsv chỉ phủ quanh trung tâm 34 tỉnh thành (TP.HCM, Hà Nội khoảng 13 km, nơi khác khoảng 8 km).
+// Ngoài vùng đó (ví dụ Hóc Môn, Củ Chi) thì hỏi Overpass như bản Android, cùng câu hỏi trong FoodPlaces.kt.
+const OVERPASS_SERVERS = [
+  "https://overpass-api.de/api/interpreter",
+  "https://overpass.kumi.systems/api/interpreter",
+  "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+];
+const OVERPASS_TIMEOUT_MS = 30000;
+const onlineFood = new Map(); // "lat,lng" làm tròn khoảng 1 km -> Promise danh sách quán
+
+function addressOf(tags) {
+  const street = [tags["addr:housenumber"], tags["addr:street"]].filter(Boolean).join(" ");
+  const area = tags["addr:district"] || tags["addr:subdistrict"] || tags["addr:city"];
+  return [...new Set([street, area].filter(Boolean))].join(", ");
+}
+
+/** Đọc kết quả Overpass thành danh sách quán (bỏ trùng, bỏ thứ không phải quán). */
+export function parseOverpassFood(json) {
+  const out = [];
+  const seen = new Set();
+  for (const e of json.elements || []) {
+    const tags = e.tags;
+    const name = tags && (tags["name:vi"] || tags.name);
+    if (!name) continue;
+    const lat = e.center ? e.center.lat : e.lat;
+    const lng = e.center ? e.center.lon : e.lon;
+    if (typeof lat !== "number" || typeof lng !== "number") continue;
+    const id = `${{ node: "n", way: "w" }[e.type] || "r"}${e.id}`;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const f = makeFood(id, name, { ...tags, name }, lat, lng, addressOf(tags));
+    if (f) out.push(f);
+  }
+  return out;
+}
+
+async function fetchOverpassFood(center) {
+  const q =
+    "[out:json][timeout:25];" +
+    `nwr["amenity"~"^(restaurant|fast_food|food_court|cafe|ice_cream)$"]["name"]` +
+    `(around:${FOOD_RADIUS_KM * 1000},${center.lat},${center.lng});out center tags 1000;`;
+  let last = null;
+  for (const url of OVERPASS_SERVERS) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), OVERPASS_TIMEOUT_MS);
+    try {
+      const res = await fetch(url, { method: "POST", body: new URLSearchParams({ data: q }), signal: ctrl.signal });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return parseOverpassFood(await res.json());
+    } catch (e) {
+      last = e; // máy chủ này lỗi thì thử máy dự phòng
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  throw last || new Error("Overpass lỗi");
+}
+
+/** Quán quanh [center] hỏi qua mạng. Cùng một chỗ thì dùng chung một lần hỏi; lỗi thì lần sau hỏi lại. */
+function foodsOnline(center) {
+  const key = `${center.lat.toFixed(2)},${center.lng.toFixed(2)}`;
+  if (!onlineFood.has(key)) {
+    onlineFood.set(
+      key,
+      fetchOverpassFood(center).catch((e) => {
+        onlineFood.delete(key);
+        throw e;
+      }),
+    );
+  }
+  return onlineFood.get(key);
 }
 
 export function placeById(id) {
@@ -156,14 +235,13 @@ export async function foodNear(center, { query = "", kind = null } = {}) {
   const all = await loadFoods();
   const dLat = FOOD_RADIUS_KM / 111;
   const dLng = FOOD_RADIUS_KM / (111 * Math.max(0.1, Math.cos((center.lat * Math.PI) / 180)));
-  return all
-    .filter(
-      (f) =>
-        Math.abs(f.lat - center.lat) <= dLat &&
-        Math.abs(f.lng - center.lng) <= dLng &&
-        distanceKm(f, center) <= FOOD_RADIUS_KM &&
-        (!kind || f.category === kind),
-    )
+  let pool = all.filter(
+    (f) => Math.abs(f.lat - center.lat) <= dLat && Math.abs(f.lng - center.lng) <= dLng && distanceKm(f, center) <= FOOD_RADIUS_KM,
+  );
+  // File có sẵn không phủ tới chỗ này: hỏi Overpass (cần mạng, lỗi thì màn hình hiện "Thử lại").
+  if (!pool.length) pool = (await foodsOnline(center)).filter((f) => distanceKm(f, center) <= FOOD_RADIUS_KM);
+  return pool
+    .filter((f) => !kind || f.category === kind)
     .map((f) => ({ f, level: foodMatch(f, query), km: distanceKm(f, center) }))
     .filter((x) => x.level > 0)
     .sort((a, b) => b.level - a.level || a.km - b.km) // trùng trọn chữ trước, rồi gần trước

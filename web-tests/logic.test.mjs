@@ -7,7 +7,14 @@ import { findBestRoute, evaluateRoute, makeTable, START, parseTable, estimateTab
 import { isInVietnam, plain, formatDuration, estimateStayMinutes, mapsRouteUrl } from "../docs/app/js/geo.js";
 
 // data.js đọc file bằng fetch("data/..."): cho Node đọc thẳng từ docs/app/data.
+// Overpass (hỏi quán ngoài vùng có sẵn): trả về [overpassReply], đếm số lần hỏi.
+let overpassReply = { elements: [] };
+let overpassCalls = 0;
 globalThis.fetch = async (url) => {
+  if (String(url).startsWith("https://overpass")) {
+    overpassCalls++;
+    return { ok: true, json: async () => overpassReply };
+  }
   const text = await readFile(new URL(`../docs/app/${url}`, import.meta.url), "utf8");
   return { ok: true, text: async () => text, json: async () => JSON.parse(text) };
 };
@@ -167,4 +174,27 @@ test("Chọn vị trí: tìm được thành phố, tên tỉnh cũ và bỏ tr�
   assert.equal(searchLocations("Đà Nẵng", towns).provinces[0].name, "Đà Nẵng");
   assert.equal(searchLocations("da nang", towns).towns.length, 0, "không lặp lại tên tỉnh");
   assert.equal(searchLocations("", towns).provinces.length, 34);
+});
+
+test("ngoài vùng file quán (Hóc Môn): hỏi Overpass, trong vùng thì không", async () => {
+  const hocMon = { lat: 10.90221, lng: 106.63652 }; // xã Đông Thạnh, cách trung tâm TP.HCM khoảng 14 km
+  overpassReply = {
+    elements: [
+      { type: "node", id: 1, lat: 10.903, lon: 106.637, tags: { amenity: "restaurant", name: "Phở Hà", cuisine: "noodle" } },
+      { type: "way", id: 2, center: { lat: 10.9, lon: 106.635 }, tags: { amenity: "cafe", name: "Cà phê Sân Vườn" } },
+      { type: "node", id: 3, lat: 10.95, lon: 106.70, tags: { amenity: "cafe", name: "Quán xa quá" } },
+      { type: "node", id: 4, lat: 10.902, lon: 106.636, tags: { amenity: "bank", name: "Ngân hàng" } },
+    ],
+  };
+  overpassCalls = 0;
+  const list = await data.foodNear(hocMon);
+  assert.equal(overpassCalls, 1);
+  assert.deepEqual(list.map((f) => f.id).sort(), ["n1", "w2"]); // bỏ quán ngoài 2 km và thứ không phải quán
+  assert.equal((await data.foodNear(hocMon, { query: "pho" })).map((f) => f.id).join(), "n1");
+  assert.equal(overpassCalls, 1, "cùng chỗ thì không hỏi lại");
+  assert.equal(data.placeById("w2").category, "quan_nuoc");
+
+  const q1 = { lat: 10.7769, lng: 106.7009 }; // trung tâm TP.HCM: có trong file
+  assert.ok((await data.foodNear(q1)).length > 0);
+  assert.equal(overpassCalls, 1, "trong vùng có sẵn thì không cần mạng");
 });
