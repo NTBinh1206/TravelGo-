@@ -1,7 +1,12 @@
 package com.travelgo.app
 
 import android.util.Log
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.hasAnySibling
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
@@ -43,13 +48,22 @@ class AppSmokeUiTest {
         try {
             rule.waitUntil(timeoutMs) { has(text, substring) }
         } catch (e: Throwable) {
-            throw AssertionError("[$step] Sau ${timeoutMs / 1000} giây vẫn chưa thấy \"$text\"", e)
+            throw AssertionError("[$step] Sau ${timeoutMs / 1000} giây vẫn chưa thấy \"$text\". Màn hình đang có: ${screenTexts()}", e)
         }
         rule.waitForIdle()
         val ms = System.currentTimeMillis() - t0
         Log.d(TAG, "[$step] $ms ms")
         return ms
     }
+
+    /** Các chữ đang hiện trên màn hình, để khi test lỗi biết app đang ở đâu. */
+    private fun screenTexts(): String = runCatching {
+        rule.onAllNodes(isRoot()).fetchSemanticsNodes().flatMap { root ->
+            fun walk(n: SemanticsNode): List<String> =
+                (n.config.getOrNull(SemanticsProperties.Text)?.map { it.text } ?: emptyList()) + n.children.flatMap(::walk)
+            walk(root)
+        }.distinct().take(40).joinToString(" | ")
+    }.getOrDefault("(không đọc được)")
 
     private fun node(text: String, substring: Boolean = false): SemanticsNodeInteraction =
         rule.onAllNodesWithText(text, substring = substring, useUnmergedTree = true).onFirst()
@@ -124,7 +138,8 @@ class AppSmokeUiTest {
         waitText("kết quả tìm da lat", "kết quả", 15_000, substring = true)
         waitText("có Đà Lạt", "Đà Lạt", 15_000, substring = true)
         Espresso.closeSoftKeyboard()
-        rule.onAllNodesWithText("Đà Lạt", substring = true, useUnmergedTree = true).onLast().performClick()
+        // Bấm thẻ kết quả đầu tiên (bấm thẻ cuối có thể trúng thanh điều hướng dưới đáy).
+        rule.onAllNodes(hasText("Đà Lạt", substring = true) and hasClickAction()).onFirst().performClick()
         waitText("chi tiết", "Giới thiệu", 15_000)
         Espresso.pressBack()
         Espresso.pressBack()
