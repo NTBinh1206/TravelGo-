@@ -101,8 +101,10 @@ class AppSmokeUiTest {
         // 1. Chọn vị trí: gõ tên thành phố (lỗi ANR cũ), kết quả phải ra nhanh.
         openPicker()
         rule.onNode(hasSetTextAction()).performTextInput("phan thiet")
-        val typeMs = waitText("gõ phan thiet", "Phan Thiết", 5_000)
-        assertTrue("Gõ tìm thành phố quá chậm: $typeMs ms", typeMs < 3_000)
+        // Ngay sau khi mở app, danh sách thành phố còn đang đọc ở nền (cùng lúc Trang chủ tải dữ liệu),
+        // trên máy ảo mất 2–4 giây. Lỗi ANR cũ là app đứng hẳn trên 10 giây, nên đặt ngưỡng 6 giây.
+        val typeMs = waitText("gõ phan thiet", "Phan Thiết", 8_000)
+        assertTrue("Gõ tìm thành phố quá chậm: $typeMs ms", typeMs < 6_000)
         node("Phan Thiết").performClick()
         waitText("về Trang chủ Phan Thiết", "Phan Thiết", 10_000)
         waitText("Trang chủ Phan Thiết có Điểm nổi bật", "Điểm đến nổi bật", 10_000)
