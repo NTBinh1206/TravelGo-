@@ -7,7 +7,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.isRoot
-import androidx.compose.ui.test.hasAnySibling
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -149,7 +149,12 @@ class AppSmokeUiTest {
 
         // 5. Gần bạn → Lộ trình (có mạng): 3 chế độ, xoay màn hình.
         rule.onAllNodes(hasScrollAction()).onFirst().performScrollToNode(hasText("Gần bạn"))
-        rule.onNode(hasText("Xem tất cả") and hasAnySibling(hasText("Gần bạn"))).performClick()
+        // Ba mục đều có nút "Xem tất cả": lấy nút nằm cùng hàng với tiêu đề "Gần bạn".
+        rule.waitForIdle()
+        val nearTop = rule.onAllNodes(hasText("Gần bạn")).fetchSemanticsNodes().first().boundsInRoot.center.y
+        val seeAll = rule.onAllNodes(hasText("Xem tất cả")).fetchSemanticsNodes()
+            .minByOrNull { kotlin.math.abs(it.boundsInRoot.center.y - nearTop) }!!
+        rule.onNode(SemanticsMatcher("nút Xem tất cả của Gần bạn") { it.id == seeAll.id }).performClick()
         waitText("màn Gần bạn", "Lên lộ trình thông minh", 15_000, substring = true)
         node("Lên lộ trình thông minh", substring = true).performClick()
         val routeMs = waitText("lộ trình có mạng", "Quãng đường đo theo đường bộ", 25_000, substring = true)
