@@ -154,7 +154,7 @@ private fun PlaceDetailContent(place: Place, ui: PlaceDetailUiState, onBack: () 
                 }
 
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    InfoBox(Icons.Outlined.NearMe, "Cách bạn", ui.distanceKm?.let { if (ui.distanceByRoad || it < 0.1) formatKm(it) else "~" + formatKm(it) } ?: "—", Modifier.weight(1f))
+                    InfoBox(Icons.Outlined.NearMe, "Cách bạn", ui.distanceKm?.let { if (it < 0.1) formatKm(it) else "~" + formatKm(it) } ?: "—", Modifier.weight(1f))
                     InfoBox(
                         Icons.Outlined.Schedule, "Tham quan",
                         if (place.stayMinutes > 0) "~" + formatDuration(place.stayMinutes) else "—",

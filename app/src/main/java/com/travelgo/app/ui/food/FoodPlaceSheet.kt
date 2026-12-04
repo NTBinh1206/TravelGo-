@@ -98,7 +98,7 @@ fun FoodPlaceSheet(
                 Column(Modifier.weight(1f)) {
                     Text(place.name, color = Navy, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                     Text(place.tagline, color = Muted, fontSize = 14.sp)
-                    val where = listOfNotNull(place.address.ifBlank { null }, distanceKm?.let { "cách bạn ${formatKm(it)}" })
+                    val where = listOfNotNull(place.address.ifBlank { null }, distanceKm?.let { "cách bạn ${if (it < 0.1) "" else "~"}${formatKm(it)}" })
                     if (where.isNotEmpty()) Text(where.joinToString(" · "), color = Muted, fontSize = 13.sp)
                 }
             }

@@ -58,11 +58,20 @@ export async function loadPlaces() {
       plainName,
     };
     p.stayMinutes = estimateStayMinutes(p.name, p.category);
+    p.stayMinutes = estimateStayMinutes(p.name, p.category);
     places.push(p);
     byId.set(p.id, p);
   }
   FEATURED.forEach((f) => byId.set(f.id, { ...f, stayMinutes: 180, tagline: "Điểm đến nổi bật" }));
   return places;
+}
+
+/**
+ * Địa chỉ bị bọc ngoặc kép một phần và thừa dấu phẩy khi xuất file:
+ * "44, 1st floor" Lý Tự Trọng -> 44, 1st floor Lý Tự Trọng; "Hẻm 635 đường 30/4,, ,", Q. Ninh Kiều -> Hẻm 635 đường 30/4, Q. Ninh Kiều.
+ */
+export function cleanAddress(raw) {
+  return (raw || "").replace(/"/g, "").split(",").map((s) => s.trim()).filter(Boolean).join(", ");
 }
 
 /** Một quán từ thẻ OSM (file food_vn.tsv hoặc Overpass). Không phải quán, hoặc quán đã đóng, thì trả về null. */
@@ -101,7 +110,7 @@ export async function loadFoods() {
     if (Number.isNaN(lat) || Number.isNaN(lng)) continue;
     const tags = { name: c[1], amenity: c[2] };
     if (c[3]) tags.cuisine = c[3];
-    const f = makeFood(c[0], c[1], tags, lat, lng, c[4]);
+    const f = makeFood(c[0], c[1], tags, lat, lng, cleanAddress(c[4]));
     if (f) foods.push(f);
   }
   return foods;
