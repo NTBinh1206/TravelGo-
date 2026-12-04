@@ -19,7 +19,6 @@ import com.travelgo.app.di.AppContainer
 import com.travelgo.app.ui.common.LoadState
 import com.travelgo.app.ui.theme.TravelGoTheme
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -37,9 +36,10 @@ class FoodSearchUiTest {
     private val hcm = GeoPoint(10.7769, 106.7009)
     private lateinit var vm: ExploreViewModel
 
-    @Before fun setUp() {
+    /** Mở màn Khám phá với vị trí [at]. */
+    private fun open(at: GeoPoint, name: String) {
         AppContainer.init(context)
-        val location = InMemoryLocationProvider().apply { updateLocation(hcm, "TP. Hồ Chí Minh") }
+        val location = InMemoryLocationProvider().apply { updateLocation(at, name) }
         vm = ExploreViewModel(
             placeRepository = OsmPlaceRepository(context, location),
             location = location,
@@ -81,7 +81,25 @@ class FoodSearchUiTest {
     /** Dừng một chút để người xem kịp thấy kết quả trên màn hình máy ảo. */
     private fun pause() = Thread.sleep(1_500)
 
+    @Test fun outskirts_noShopWithin2Km_stillShowsShopsWithin10Km() {
+        // Xã Đông Thạnh (Hóc Môn): OpenStreetMap không có quán nào trong 2 km, quán gần nhất cách khoảng 2,5 km.
+        val dongThanh = GeoPoint(10.90221, 106.63652)
+        open(dongThanh, "Xã Đông Thạnh")
+        rule.onNodeWithText("Ăn uống").performClick()
+        val ms = waitForResult("") { it.isNotEmpty() }
+        val list = shown()
+        val km = list.map { dongThanh.distanceKmTo(it.location) }
+        Log.d(TAG, "Đông Thạnh: ${list.size} quán sau $ms ms, gần nhất ${km.first()} km: ${list.take(3).map { it.name }}")
+        assertTrue("Phải có quán (có ${list.size})", list.size >= 10)
+        assertTrue("Quán gần nhất cách khoảng 2,5 km (là ${km.first()})", km.first() in 2.0..3.0)
+        assertTrue("Mọi quán trong 10 km", km.all { it <= 10.0 })
+        assertTrue("Xếp gần trước", km.zipWithNext().all { (a, b) -> a <= b })
+        assertTrue("Tải quán không được làm app đứng (mất $ms ms)", ms < MAX_WAIT_MS)
+        pause()
+    }
+
     @Test fun typeDish_listShowsOnlyMatchingShops_thenClear() {
+        open(hcm, "TP. Hồ Chí Minh")
         rule.onNodeWithText("Ăn uống").performClick()
         waitForResult("") { it.isNotEmpty() }
         val all = shown()
