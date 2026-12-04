@@ -6,7 +6,7 @@ import {
 import {
   FEATURED, ensureLoaded, nearbyPlaces, foodNear, searchPlaces, loadWiki, wikiOf, placeById, loadFoods, loadPlaces,
 } from "./data.js";
-import { MODES, MAX_PLACES, findBestRoute, evaluateRoute, fetchTravelTable, fetchPath } from "./route.js";
+import { MODES, MAX_PLACES, findBestRoute, evaluateRoute, fetchTravelTable, fetchPath, roadKmTo } from "./route.js";
 import * as store from "./store.js";
 
 const { state } = store;
@@ -83,8 +83,10 @@ function me() {
   return state.location ? { lat: state.location.lat, lng: state.location.lng } : { lat: 16.0544, lng: 108.2022 };
 }
 
+/** Khoảng cách đường chim bay, ngắn hơn đường đi thật nên ghi "~" (Google Maps đo theo đường bộ). */
 function distText(p) {
-  return formatKm(distanceKm(me(), p));
+  const km = distanceKm(me(), p);
+  return (km >= 0.1 ? "~" : "") + formatKm(km);
 }
 
 let toastTimer;
@@ -683,6 +685,8 @@ screens.place = async (params, id) => {
     app.querySelector("[data-back]").onclick = () => history.back();
     return;
   }
+  // Quãng đường đi thật từ OSRM; chưa có (đang hỏi / mất mạng) thì hiện số đường chim bay kèm "~".
+  let roadKm = null;
   const render = () => {
     const w = wikiOf(p.id);
     const desc = w?.description || p.tagline || "";
@@ -693,9 +697,9 @@ screens.place = async (params, id) => {
       <div class="detail-body">
         <h1>${esc(p.name)}</h1>
         ${p.tagline ? `<span class="tag">${esc(p.tagline)}</span>` : ""}
-        <div class="row muted" style="margin-top:10px">${icon("pin")}<span>${esc(p.address || state.location?.name || "")}</span></div>
+        ${p.address ? `<div class="row muted" style="margin-top:10px">${icon("pin")}<span>${esc(p.address)}</span></div>` : ""}
         <div class="info3">
-          <div class="card">${icon("nav")}<div class="k">Cách bạn</div><div class="v">${distText(p)}</div></div>
+          <div class="card">${icon("nav")}<div class="k">Cách bạn</div><div class="v">${roadKm != null ? formatKm(roadKm) : distText(p)}</div></div>
           <div class="card">${icon("clock")}<div class="k">Tham quan</div><div class="v">~${formatDuration(p.stayMinutes || 60)}</div></div>
           <div class="card">${icon("tag")}<div class="k">Loại</div><div class="v">${categoryLabel(p.category)}</div></div>
         </div>
@@ -711,6 +715,14 @@ screens.place = async (params, id) => {
     app.querySelector("[data-back]").onclick = () => (history.length > 1 ? history.back() : (location.hash = "#/home"));
   };
   render();
+  const here = location.hash;
+  fetchTravelTable(me(), [p]).then((table) => {
+    const km = roadKmTo(table, p.id);
+    if (km != null && location.hash === here) {
+      roadKm = km;
+      render();
+    }
+  });
   if (!wikiOf(p.id) && p.wikipedia) {
     await loadWiki([p]);
     if (location.hash.startsWith("#/place/")) render();
