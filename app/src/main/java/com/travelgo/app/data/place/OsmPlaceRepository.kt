@@ -72,7 +72,7 @@ class OsmPlaceRepository(
             .sortedByDescending { it.rank() }
         // Bỏ các điểm quá nhỏ (điểm nổi bật thấp, thường là dữ liệu OSM gắn nhầm) khi quanh đó đủ điểm đáng đi.
         val worthy = raw.filter { it.rank() >= MIN_WORTHY_SCORE }
-        val places = buildPlaces((if (worthy.size >= MIN_WORTHY_COUNT) worthy else raw).take(MAX_NEARBY), nearMe = true)
+        val places = buildPlaces((if (worthy.size >= MIN_WORTHY_COUNT) worthy else raw).take(MAX_NEARBY))
         Log.d(TAG, "Gần bạn: ${places.size} điểm quanh $center (bán kính $radiusKm km)")
         places
     }
@@ -260,7 +260,7 @@ class OsmPlaceRepository(
             id = id,
             name = name,
             category = category,
-            address = address.ifBlank { location.placeName.value.orEmpty() },
+            address = address,
             lat = lat,
             lng = lng,
             score = 0.0,
@@ -277,7 +277,7 @@ class OsmPlaceRepository(
             id = id,
             name = name,
             category = category,
-            address = FoodPlaces.address(tags).ifBlank { location.placeName.value.orEmpty() },
+            address = FoodPlaces.address(tags),
             lat = lat,
             lng = lng,
             score = 0.0, // OSM không có điểm đánh giá quán
@@ -337,12 +337,12 @@ class OsmPlaceRepository(
     private fun RawPlace.rank(): Double = score ?: OsmCategory.score(tags)
 
     /**
-     * [nearMe] = true: các điểm quanh vị trí người dùng, thiếu địa chỉ thì ghi tạm tên tỉnh đang chọn.
-     * Kết quả tìm kiếm (có thể ở tỉnh khác) thì để trống.
+     * Thiếu địa chỉ thì để trống. Không ghi tạm tên khu vực người dùng đang đứng: điểm cách vài chục km
+     * sẽ bị ghi sai (vd. Bảo tàng Mỹ thuật ở trung tâm TP.HCM từng hiện "Xã Đông Thạnh").
      */
-    private suspend fun buildPlaces(raw: List<RawPlace>, nearMe: Boolean = false): List<Place> {
+    private suspend fun buildPlaces(raw: List<RawPlace>): List<Place> {
         loadWikipedia(raw)
-        val fallbackAddress = if (nearMe) location.placeName.value.orEmpty() else ""
+        // Thiếu địa chỉ thì để trống (màn Chi tiết tự ẩn dòng địa chỉ), không ghi tên khu vực của người dùng.
 
         return raw.map { r ->
             val category = r.category ?: OsmCategory.of(r.tags, r.name)
@@ -351,7 +351,7 @@ class OsmPlaceRepository(
                 id = r.id,
                 name = r.name,
                 category = category,
-                address = r.address.ifBlank { fallbackAddress },
+                address = r.address,
                 lat = r.lat,
                 lng = r.lng,
                 score = r.rank(),
