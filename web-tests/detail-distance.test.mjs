@@ -18,3 +18,11 @@ test("mất mạng (bảng ước lượng) hoặc thiếu điểm thì không c
   assert.equal(roadKmTo(road, "khong-co"), null);
   assert.equal(roadKmTo(null, "museum"), null);
 });
+
+test("địa chỉ quán bỏ ngoặc kép và dấu phẩy thừa do công cụ xuất file", async () => {
+  const { cleanAddress } = await import("../docs/app/js/data.js");
+  assert.equal(cleanAddress('"44, 1st floor" Lý Tự Trọng'), "44, 1st floor Lý Tự Trọng");
+  assert.equal(cleanAddress('"Hẻm 635 đường 30/4,, ,", Q. Ninh Kiều'), "Hẻm 635 đường 30/4, Q. Ninh Kiều");
+  assert.equal(cleanAddress("12 Lê Lợi, Quận 1"), "12 Lê Lợi, Quận 1");
+  assert.equal(cleanAddress(""), "");
+});
