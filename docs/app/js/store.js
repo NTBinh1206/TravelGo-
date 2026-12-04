@@ -3,7 +3,7 @@
 // (cùng luật Firestore, đăng nhập cùng tài khoản Google thì thấy cùng danh sách).
 // Chưa có: chạy ở chế độ trên máy, yêu thích lưu trong trình duyệt.
 import { FIREBASE_CONFIG } from "./config.js";
-import { nearestProvince } from "./geo.js";
+import { nearestProvince, distanceKm, plain } from "./geo.js";
 
 const FB = "https://www.gstatic.com/firebasejs/10.14.1";
 const LS = {
@@ -61,16 +61,56 @@ export function useGps() {
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const p = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        const old = state.location;
+        // Vẫn ở gần chỗ cũ (dưới 300 m) thì giữ tên xã, phường đã tra, khỏi nháy về "Gần ..." mỗi lần mở app.
+        const keep = old && !old.manual && old.detailed && distanceKm(old, p) < 0.3;
         const near = nearestProvince(p);
-        state.location = { ...p, name: near ? `Gần ${near.name}` : "Vị trí của bạn", manual: false };
+        const name = keep ? old.name : near ? `Gần ${near.name}` : "Vị trí của bạn";
+        state.location = { ...p, name, manual: false, detailed: !!keep };
         writeJson(LS.location, state.location);
         emit();
         resolve(state.location);
+        if (!keep) nameFromGps(p);
       },
       (err) => reject(new Error(err.code === 1 ? "denied" : err.code === 3 ? "timeout" : "unavailable")),
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 120000 },
     );
   });
+}
+
+/**
+ * Tên chi tiết cho vị trí GPS, ví dụ "Xã Đông Thạnh, TP.HCM" hay "Phường Xuân Hương - Đà Lạt, Lâm Đồng".
+ * address là phần address của Nominatim reverse: xã, phường nằm ở suburb hoặc city_district, tỉnh ở state hoặc city.
+ */
+export function wardName(address) {
+  const a = address || {};
+  const ward = a.suburb || a.city_district || a.quarter || a.village || a.town || "";
+  const rawProvince = a.state || a.city || "";
+  const province = /Hồ Chí Minh/.test(rawProvince)
+    ? "TP.HCM" // ngắn để vừa một dòng ở Trang chủ
+    : rawProvince.replace(/^(Thành phố|Thành Phố|Tỉnh)\s+/, "").trim();
+  if (!ward) return province;
+  if (!province || plain(ward) === plain(province)) return ward;
+  return `${ward}, ${province}`;
+}
+
+/** Hỏi Nominatim tên xã, phường của toạ độ GPS. Lỗi hoặc mất mạng thì giữ tên "Gần ...". */
+async function nameFromGps(p) {
+  try {
+    const res = await fetch(
+      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&accept-language=vi&addressdetails=1&lat=${p.lat}&lon=${p.lng}`,
+    );
+    if (!res.ok) return;
+    const name = wardName((await res.json()).address);
+    const now = state.location;
+    // Trong lúc chờ, người dùng đã tự chọn tỉnh khác hoặc GPS đã đổi: không ghi đè.
+    if (!name || !now || now.manual || now.lat !== p.lat || now.lng !== p.lng) return;
+    state.location = { ...now, name, detailed: true };
+    writeJson(LS.location, state.location);
+    emit();
+  } catch {
+    /* giữ tên cũ */
+  }
 }
 
 /** Mở app: đã có quyền vị trí và người dùng không tự chọn tỉnh thì cập nhật GPS ngầm. */

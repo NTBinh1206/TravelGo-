@@ -198,3 +198,18 @@ test("ngoài vùng file quán (Hóc Môn): hỏi Overpass, trong vùng thì khô
   assert.ok((await data.foodNear(q1)).length > 0);
   assert.equal(overpassCalls, 1, "trong vùng có sẵn thì không cần mạng");
 });
+
+test("tên xã, phường cho vị trí GPS từ Nominatim", async () => {
+  const { wardName } = await import("../docs/app/js/store.js");
+  // Hai câu trả lời thật của Nominatim reverse (zoom=16), chép ngày 4/12/2026.
+  assert.equal(
+    wardName({ road: "Đông Thạnh 4-1", neighbourhood: "Ấp 34", city_district: "Xã Đông Thạnh", city: "Thành phố Hồ Chí Minh" }),
+    "Xã Đông Thạnh, TP.HCM",
+  );
+  assert.equal(
+    wardName({ road: "QL.20", suburb: "Phường Xuân Hương - Đà Lạt", city: "Đà Lạt", state: "Tỉnh Lâm Đồng" }),
+    "Phường Xuân Hương - Đà Lạt, Lâm Đồng",
+  );
+  assert.equal(wardName({ state: "Thành phố Đà Nẵng" }), "Đà Nẵng");
+  assert.equal(wardName({}), "");
+});
