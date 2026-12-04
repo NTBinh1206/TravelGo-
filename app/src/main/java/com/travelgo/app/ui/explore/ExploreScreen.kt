@@ -108,8 +108,8 @@ fun ExploreScreen(
     }
     val emptyText = when {
         state.isFood && state.foodQuery.isNotEmpty() ->
-            "Không có quán nào khớp “${state.foodQuery}” trong 2 km quanh bạn. Thử tên món khác, ví dụ “cơm”, “bún”, “trà sữa”."
-        state.isFood -> "Chưa tìm thấy quán ăn, quán nước nào trong 2 km quanh bạn trên OpenStreetMap."
+            "Không có quán nào khớp “${state.foodQuery}” trong 10 km quanh bạn. Thử tên món khác, ví dụ “cơm”, “bún”, “trà sữa”."
+        state.isFood -> "Chưa tìm thấy quán ăn, quán nước nào trong 10 km quanh bạn trên OpenStreetMap. Thử chọn vị trí gần trung tâm hơn."
         category != null -> "Không có địa điểm nào thuộc loại này quanh bạn."
         else -> NO_NEARBY_TEXT
     }

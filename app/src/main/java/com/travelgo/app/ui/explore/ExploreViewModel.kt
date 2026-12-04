@@ -104,7 +104,7 @@ class ExploreViewModel(
         // Giữ kết quả suốt đời ViewModel: rời màn rồi quay lại không phải tải lại.
         .stateIn(viewModelScope, SharingStarted.Lazily, LoadState.Loading)
 
-    // Quán ăn uống chỉ tải khi người dùng chọn chip "Ăn uống". Có chữ trong ô tìm quán thì tìm trên mọi quán trong 2 km.
+    // Quán ăn uống chỉ tải khi người dùng chọn chip "Ăn uống". Có chữ trong ô tìm quán thì tìm trên mọi quán trong 10 km.
     private val allFood = combine(
         location.currentLocation.anchored(),
         retry,

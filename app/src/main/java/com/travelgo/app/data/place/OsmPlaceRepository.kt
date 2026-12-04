@@ -42,7 +42,7 @@ class OsmPlaceRepository(
     private val wikiCache = ConcurrentHashMap<String, WikiInfo>()
     private val nominatimCache = ConcurrentHashMap<String, CacheEntry>()
     private val foodCache = ConcurrentHashMap<String, Pair<Long, List<Place>>>()
-    // Mọi quán trong 2 km đã phân loại, cho ô tìm quán: gõ tiếp chữ khác không phải phân loại lại.
+    // Mọi quán trong 10 km đã phân loại, cho ô tìm quán: gõ tiếp chữ khác không phải phân loại lại.
     private val allFoodCache = ConcurrentHashMap<String, Pair<Long, List<Place>>>()
     private val allFoodJobs = ConcurrentHashMap<String, Deferred<List<Place>>>()
 
@@ -170,8 +170,8 @@ class OsmPlaceRepository(
         // Có sẵn trong app (assets/food_vn.tsv) thì dùng luôn, không cần mạng.
         val bundled = foodDataset.near(center, FoodPlaces.RADIUS_M / 1000.0)
         if (bundled.isNotEmpty()) {
-            // Xếp theo khoảng cách trước rồi mới phân loại, dừng khi đủ 60 quán: TP.HCM có hơn 1.000 quán
-            // trong 2 km, phân loại hết ở luồng giao diện từng làm app đứng khoảng 10 giây.
+            // Xếp theo khoảng cách trước rồi mới phân loại, dừng khi đủ 60 quán: TP.HCM có khoảng 3.600 quán
+            // trong 10 km, phân loại hết ở luồng giao diện từng làm app đứng khoảng 10 giây.
             val places = withContext(Dispatchers.Default) {
                 bundled.sortedBy { center.distanceKmTo(GeoPoint(it.lat, it.lng)) }
                     .asSequence()
@@ -196,7 +196,7 @@ class OsmPlaceRepository(
     }
 
     /**
-     * Ô tìm quán ở mục Ăn uống: lọc trên MỌI quán trong 2 km (TP.HCM hơn 1.000 quán), không chỉ 60 quán gần nhất,
+     * Ô tìm quán ở mục Ăn uống: lọc trên MỌI quán trong 10 km (TP.HCM khoảng 3.600 quán), không chỉ 60 quán gần nhất,
      * để gõ "phở" vẫn ra quán phở xa hơn. Phân loại và lọc đều ở luồng nền.
      */
     override suspend fun searchFood(center: GeoPoint, query: String): List<Place> {
@@ -213,7 +213,7 @@ class OsmPlaceRepository(
     }
 
     /**
-     * Mọi quán trong 2 km đã phân loại và tách từ sẵn để tìm. Lần đầu mất vài giây trên máy yếu, nên làm ngầm ngay
+     * Mọi quán trong 10 km đã phân loại và tách từ sẵn để tìm. Lần đầu mất vài giây trên máy yếu, nên làm ngầm ngay
      * khi mở mục Ăn uống ([prepareFoodSearch]); ô tìm gọi tới thì chờ đúng việc đang làm đó, không làm lại.
      * null = chỗ này không có trong dữ liệu đóng sẵn.
      */

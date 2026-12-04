@@ -24,8 +24,12 @@ object FoodPlaces {
     const val QUAN_NUOC = "quan_nuoc"
     val CATEGORIES = setOf(QUAN_AN, QUAN_NUOC)
 
-    /** Tìm quán trong bán kính này quanh vị trí (mét). Quán ăn dày đặc nên không cần xa như điểm du lịch. */
-    const val RADIUS_M = 2_000
+    /**
+     * Tìm quán trong bán kính này quanh vị trí (mét), gần trước, lấy [MAX_RESULTS] quán. Ở trung tâm 60 quán gần
+     * nhất chỉ trong vài trăm mét, còn vùng ven như xã Đông Thạnh (Hóc Môn) OpenStreetMap không có quán nào
+     * trong 2 km, nên tìm tới 10 km mới có quán.
+     */
+    const val RADIUS_M = 10_000
 
     /** Giữ tối đa ngần này quán gần nhất. */
     const val MAX_RESULTS = 60
