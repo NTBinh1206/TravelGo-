@@ -1,6 +1,6 @@
 // Service worker: lưu sẵn giao diện và bộ dữ liệu để mở nhanh, mất mạng vẫn xem được danh sách đã tải.
 // Đổi VERSION mỗi lần cập nhật bản web để iPhone tải bản mới.
-const VERSION = "travelgo-web-8";
+const VERSION = "travelgo-web-9";
 const SHELL = [
   "./", "index.html", "app.css", "app.css?v=4", "js/main.js?v=5", "manifest.webmanifest",
   "js/main.js", "js/data.js", "js/geo.js", "js/route.js", "js/store.js", "js/config.js",
