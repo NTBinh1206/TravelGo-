@@ -152,6 +152,18 @@ async function getJson(url, timeoutMs = 10000) {
   }
 }
 
+/**
+ * Quãng đường bộ (km) từ vị trí xuất phát tới điểm [id], cho màn Chi tiết.
+ * null nếu bảng chỉ là ước lượng (mất mạng / OSRM lỗi) hoặc không có điểm đó.
+ */
+export function roadKmTo(table, id) {
+  if (!table?.byRoad) return null;
+  const from = table.indexOf(START);
+  const to = table.indexOf(id);
+  const km = from >= 0 && to >= 0 ? table.km[from][to] : null;
+  return Number.isFinite(km) && km > 0 ? km : null;
+}
+
 /** Bảng đường bộ từ OSRM; mất mạng hoặc máy chủ lỗi thì dùng bảng ước lượng. */
 export async function fetchTravelTable(start, places) {
   const fallback = estimateTable(start, places);
