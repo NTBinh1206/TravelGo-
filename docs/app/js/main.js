@@ -112,7 +112,7 @@ function statusBox(kind, onRetry) {
 
 /** Mục Ăn uống trống: nói rõ là chỗ này chưa có quán trên bản đồ, không phải app lỗi. */
 function noFoodBox(km) {
-  return `<div class="status">${icon("search")}<h3>Chưa có quán quanh đây</h3><p>Trong ${km || 2} km quanh vị trí này chưa có quán nào trên bản đồ OpenStreetMap. Thử chọn vị trí khác gần trung tâm hơn.</p></div>`;
+  return `<div class="status">${icon("search")}<h3>Chưa có quán quanh đây</h3><p>Trong ${km} km quanh vị trí này chưa có quán nào trên bản đồ OpenStreetMap. Thử chọn vị trí khác gần trung tâm hơn.</p></div>`;
 }
 
 function isStandalone() {
@@ -501,8 +501,7 @@ screens.home = async () => {
   try {
     const all = await foodNear(center);
     const list = all.slice(0, 5);
-    const wide = all.radiusKm > 2 ? `<p class="muted small" style="margin:0 0 8px">Trong 2 km chưa có quán trên bản đồ, đây là quán gần nhất trong ${all.radiusKm} km.</p>` : "";
-    food.innerHTML = list.length ? wide + list.map((p) => rowCard(p)).join("") : noFoodBox(all.radiusKm);
+    food.innerHTML = list.length ? list.map((p) => rowCard(p)).join("") : noFoodBox(all.radiusKm);
     bindOpen(food, list);
   } catch {
     food.innerHTML = statusBox("error", route);
@@ -583,7 +582,7 @@ screens.explore = async (params) => {
   const showList = (list) => {
     const q = foodQuery.trim();
     const count = isFood
-      ? `${list.length} quán${q ? ` khớp “${esc(q)}”` : ""} trong ${list.radiusKm || 2} km quanh ${where}${list.radiusKm > 2 ? ". Trong 2 km chưa có quán nào trên bản đồ OpenStreetMap" : ""}`
+      ? `Có ${list.total} quán${q ? ` khớp “${esc(q)}”` : ""} trong ${list.radiusKm} km quanh ${where}${list.total > list.length ? `, hiện ${list.length} quán gần nhất` : ""}`
       : `${list.length} địa điểm trong 25 km quanh ${where}`;
     content.innerHTML = `${isFood ? "" : `<a class="route-card compact" href="#/nearby"><span class="route-ic">${icon("nav", true)}</span><span class="grow"><b>Tạo lộ trình từ các điểm này</b></span>${icon("right")}</a>`}
       <p class="pad muted small" style="margin:12px 0 8px">${count}</p><div class="list">${list.map((p) => rowCard(p)).join("")}</div>`;
@@ -603,7 +602,7 @@ screens.explore = async (params) => {
     if (my !== seq || !content.isConnected) return;
     if (!list.length) {
       content.innerHTML = isFood && foodQuery.trim()
-        ? `<p class="pad muted" style="margin-top:16px">Không có quán nào khớp “${esc(foodQuery.trim())}” trong ${list.radiusKm || 2} km quanh ${where}. Thử gõ tên món khác, ví dụ “cơm”, “bún”, “trà sữa”.</p>`
+        ? `<p class="pad muted" style="margin-top:16px">Không có quán nào khớp “${esc(foodQuery.trim())}” trong ${list.radiusKm} km quanh ${where}. Thử gõ tên món khác, ví dụ “cơm”, “bún”, “trà sữa”.</p>`
         : isFood
           ? noFoodBox(list.radiusKm)
           : statusBox("empty");

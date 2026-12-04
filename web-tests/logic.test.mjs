@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { findBestRoute, evaluateRoute, makeTable, START, parseTable, estimateTable, parsePath } from "../docs/app/js/route.js";
-import { isInVietnam, plain, formatDuration, estimateStayMinutes, mapsRouteUrl } from "../docs/app/js/geo.js";
+import { isInVietnam, plain, distanceKm, formatDuration, estimateStayMinutes, mapsRouteUrl } from "../docs/app/js/geo.js";
 
 // data.js đọc file bằng fetch("data/..."): cho Node đọc thẳng từ docs/app/data.
 // Overpass (hỏi quán ngoài vùng có sẵn): trả về [overpassReply], đếm số lần hỏi.
@@ -176,42 +176,45 @@ test("Chọn vị trí: tìm được thành phố, tên tỉnh cũ và bỏ tr�
   assert.equal(searchLocations("", towns).provinces.length, 34);
 });
 
-test("Hóc Môn: trong 2 km không có quán thì lấy quán trong 5 km từ file, không cần mạng", async () => {
+test("tìm quán trong 10 km: Hóc Môn ra quán từ file, không cần mạng", async () => {
   const hocMon = { lat: 10.90221, lng: 106.63652 }; // xã Đông Thạnh: OpenStreetMap không có quán nào trong 2 km
   overpassCalls = 0;
   const list = await data.foodNear(hocMon);
-  assert.equal(list.radiusKm, 5);
-  assert.ok(list.length >= 10, `có ${list.length} quán`);
+  assert.equal(list.radiusKm, 10);
+  assert.ok(list.length >= 50, `có ${list.length} quán`);
   assert.equal(list[0].name, "Cà Phê Nguyên Chất Robusta"); // gần nhất, khoảng 2,5 km
   assert.equal(overpassCalls, 0);
 
-  const q1 = { lat: 10.7769, lng: 106.7009 }; // trung tâm TP.HCM: trong 2 km có sẵn
-  assert.equal((await data.foodNear(q1)).radiusKm, 2);
+  const q1 = { lat: 10.7769, lng: 106.7009 }; // trung tâm TP.HCM: 60 quán gần nhất đều trong 2 km
+  const center = await data.foodNear(q1);
+  assert.equal(center.length, 60);
+  assert.ok(center.total > 1000, `tổng ${center.total}`);
+  assert.ok(center.every((f) => distanceKm(f, q1) < 2));
   assert.equal(overpassCalls, 0);
 });
 
-test("chỗ file không phủ tới: hỏi Overpass 5 km, có quán trong 2 km thì chỉ lấy 2 km", async () => {
-  const cuChi = { lat: 11.2, lng: 106.45 }; // file không có quán nào trong 5 km
+test("chỗ file không phủ tới: hỏi Overpass 10 km", async () => {
+  const cuChi = { lat: 11.2, lng: 106.45 }; // file không có quán nào trong 10 km
   overpassReply = {
     elements: [
+      { type: "way", id: 2, center: { lat: 11.235, lon: 106.45 }, tags: { amenity: "cafe", name: "Cà phê Sân Vườn" } }, // 3,9 km
       { type: "node", id: 1, lat: 11.205, lon: 106.452, tags: { amenity: "restaurant", name: "Phở Hà", cuisine: "noodle" } },
-      { type: "way", id: 2, center: { lat: 11.235, lon: 106.45 }, tags: { amenity: "cafe", name: "Cà phê Sân Vườn" } },
+      { type: "node", id: 4, lat: 11.32, lon: 106.45, tags: { amenity: "restaurant", name: "Quán xa quá" } }, // 13 km
       { type: "node", id: 3, lat: 11.202, lon: 106.451, tags: { amenity: "bank", name: "Ngân hàng" } },
     ],
   };
   overpassCalls = 0;
   const list = await data.foodNear(cuChi);
   assert.equal(overpassCalls, 1);
-  assert.equal(list.radiusKm, 2);
-  assert.deepEqual(list.map((f) => f.id), ["n1"]); // quán 3,9 km và ngân hàng bị bỏ
+  assert.deepEqual(list.map((f) => f.id), ["n1", "w2"]); // gần trước, bỏ quán ngoài 10 km và ngân hàng
   assert.equal((await data.foodNear(cuChi, { query: "pho" })).map((f) => f.id).join(), "n1");
   assert.equal(overpassCalls, 1, "cùng chỗ thì không hỏi lại");
+  assert.equal(data.placeById("w2").category, "quan_nuoc");
 
-  const xa = { lat: 11.05, lng: 106.5 };
-  overpassReply = { elements: [{ type: "way", id: 9, center: { lat: 11.08, lon: 106.5 }, tags: { amenity: "cafe", name: "Cà phê Xa" } }] };
-  const wide = await data.foodNear(xa);
-  assert.equal(wide.radiusKm, 5);
-  assert.equal(data.placeById("w9").category, "quan_nuoc");
+  overpassReply = { elements: [] };
+  const none = await data.foodNear({ lat: 11.3, lng: 106.3 });
+  assert.equal(none.length, 0);
+  assert.equal(none.radiusKm, 10);
 });
 
 test("tên xã, phường cho vị trí GPS từ Nominatim", async () => {
