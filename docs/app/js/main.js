@@ -685,7 +685,8 @@ screens.place = async (params, id) => {
     app.querySelector("[data-back]").onclick = () => history.back();
     return;
   }
-  // Quãng đường đi thật từ OSRM; chưa có (đang hỏi / mất mạng) thì hiện số đường chim bay kèm "~".
+  // Quãng đường đi thật từ OSRM; chưa có (đang hỏi / mất mạng) thì dùng số đường chim bay.
+  // Luôn ghi "~": số OSRM vẫn có thể lệch Google Maps 1-4 km (khác bản đồ, khác cách chọn đường).
   let roadKm = null;
   const render = () => {
     const w = wikiOf(p.id);
@@ -699,7 +700,7 @@ screens.place = async (params, id) => {
         ${p.tagline ? `<span class="tag">${esc(p.tagline)}</span>` : ""}
         ${p.address ? `<div class="row muted" style="margin-top:10px">${icon("pin")}<span>${esc(p.address)}</span></div>` : ""}
         <div class="info3">
-          <div class="card">${icon("nav")}<div class="k">Cách bạn</div><div class="v">${roadKm != null ? formatKm(roadKm) : distText(p)}</div></div>
+          <div class="card">${icon("nav")}<div class="k">Cách bạn</div><div class="v">${roadKm != null ? "~" + formatKm(roadKm) : distText(p)}</div></div>
           <div class="card">${icon("clock")}<div class="k">Tham quan</div><div class="v">~${formatDuration(p.stayMinutes || 60)}</div></div>
           <div class="card">${icon("tag")}<div class="k">Loại</div><div class="v">${categoryLabel(p.category)}</div></div>
         </div>
