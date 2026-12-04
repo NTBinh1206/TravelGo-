@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icon tròn cho Android 7.x (API 24-25). Android 8+ dùng mipmap-anydpi-v26/ic_launcher_round.xml. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="72"
+    android:viewportHeight="72">
+    <path
+        android:fillColor="@color/ic_launcher_background"
+        android:pathData="M36,0 A36,36 0 1 1 36,72 A36,36 0 1 1 36,0 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M15.47,34.73 L56.25,15.47 L36.98,56.53 L34.88,37.13 Z" />
+</vector>
