@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Màu nền icon app, cùng màu xanh chủ đạo (Blue) và icon bản web. -->
+    <color name="ic_launcher_background">#1A73F0</color>
+</resources>

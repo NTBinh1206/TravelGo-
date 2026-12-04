@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icon cho Android 7.x (API 24-25, chưa có icon thích ứng): ô vuông bo góc xanh + mũi tên trắng, giống icon bản web.
+     Android 8+ dùng mipmap-anydpi-v26/ic_launcher.xml. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="72"
+    android:viewportHeight="72">
+    <path
+        android:fillColor="@color/ic_launcher_background"
+        android:pathData="M16,0 H56 A16,16 0 0 1 72,16 V56 A16,16 0 0 1 56,72 H16 A16,16 0 0 1 0,56 V16 A16,16 0 0 1 16,0 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M15.47,34.73 L56.25,15.47 L36.98,56.53 L34.88,37.13 Z" />
+</vector>

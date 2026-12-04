@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mũi tên chỉ đường của TravelGo (giống icon bản web docs/app/icons), nằm giữa vùng an toàn 66dp của icon thích ứng. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M33.47,52.73 L74.25,33.47 L54.98,74.53 L52.88,55.13 Z" />
+</vector>
