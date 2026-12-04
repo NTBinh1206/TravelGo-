@@ -431,7 +431,7 @@ screens.home = async () => {
     <div class="loc">
       <button style="text-align:left" data-loc aria-label="Đổi vị trí">
         <div class="label">${loc?.manual ? "Đang xem" : "Vị trí hiện tại"}</div>
-        <div class="place">${icon("pin")}<span>${esc(loc?.name || "Chọn vị trí")}</span>${icon("down")}</div>
+        <div class="place">${icon("pin")}<span class="ellipsis" data-loc-name>${esc(loc?.name || "Chọn vị trí")}</span>${icon("down")}</div>
       </button>
       <button class="circle-btn" data-bell aria-label="Thông báo">${icon("bell")}</button>
     </div>
@@ -877,7 +877,7 @@ screens.profile = async () => {
     <div class="group-title">Tài khoản và tuỳ chọn</div>
     <div class="card group">
       <a class="setting" href="#/favorites"><span class="icbox">${icon("heart")}</span><span class="grow">Địa điểm yêu thích</span><span class="trail"><span data-fav-count>${state.favorites.size || ""}</span>${icon("right")}</span></a>
-      <button class="setting" data-loc><span class="icbox">${icon("pin")}</span><span class="grow">Vị trí</span><span class="trail"><span class="ellipsis" style="max-width:140px">${esc(state.location?.name || "")}</span>${icon("right")}</span></button>
+      <button class="setting" data-loc><span class="icbox">${icon("pin")}</span><span class="grow">Vị trí</span><span class="trail"><span class="ellipsis" style="max-width:160px" data-loc-name>${esc(state.location?.name || "")}</span>${icon("right")}</span></button>
       ${isStandalone() ? "" : `<button class="setting" data-install><span class="icbox">${icon("plusSquare")}</span><span class="grow">Cài lên màn hình chính</span><span class="trail">${icon("right")}</span></button>`}
       <a class="setting" href="../privacy.html" target="_blank" rel="noopener"><span class="icbox">${icon("shield")}</span><span class="grow">Chính sách quyền riêng tư</span><span class="trail">${icon("right")}</span></a>
       <a class="setting" href="https://github.com/NTBinh1206/TravelGo-/releases" target="_blank" rel="noopener"><span class="icbox">${icon("android")}</span><span class="grow">Tải app Android (APK)</span><span class="trail">${icon("right")}</span></a>
@@ -978,6 +978,8 @@ window.addEventListener("hashchange", route);
 window.addEventListener("online", () => toast("Đã có mạng trở lại"));
 store.subscribe(() => {
   refreshHearts();
+  // Tên xã, phường tra xong sau khi màn hình đã vẽ: cập nhật chữ tại chỗ.
+  if (state.location) document.querySelectorAll("[data-loc-name]").forEach((el) => (el.textContent = state.location.name));
   // Đang ở màn Yêu thích mà danh sách đổi (bỏ tim, máy khác thêm): vẽ lại danh sách.
   if (location.hash.startsWith("#/favorites") && state.ready) screens.favorites();
 });

@@ -142,6 +142,9 @@ img { display: block; }
 .loc { display: flex; align-items: center; justify-content: space-between; padding: 4px 20px 0; }
 .loc .label { color: var(--muted); font-size: 14px; }
 .loc .place { display: flex; align-items: center; gap: 4px; font-weight: 800; font-size: 20px; color: var(--navy); }
+.loc [data-loc] { min-width: 0; flex: 1; margin-right: 12px; }
+.loc .place { min-width: 0; }
+.loc .place .ic { flex: none; }
 .loc .place .ic { color: var(--blue); width: 20px; height: 20px; }
 .banner {
   margin: 16px 20px 0; height: 170px; border-radius: 22px; overflow: hidden; position: relative; color: #fff;
