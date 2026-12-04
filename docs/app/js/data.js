@@ -9,7 +9,11 @@ const MIN_WORTHY_SCORE = 3;
 const MIN_WORTHY_COUNT = 20;
 const MAX_SEARCH = 20;
 const MIN_LOCAL_RESULTS = 5;
-export const FOOD_RADIUS_KM = 2;
+/**
+ * Tìm quán trong 10 km, gần trước, lấy 60 quán. Ở trung tâm 60 quán gần nhất chỉ trong vài trăm mét,
+ * còn vùng ven như Hóc Môn (OpenStreetMap ít quán, 2 km có thể không có quán nào) vẫn ra quán.
+ */
+export const FOOD_RADIUS_KM = 10;
 const MAX_FOOD = 60;
 
 /** Thành phố nổi bật ở Trang chủ, giống bản Android. */
@@ -110,7 +114,7 @@ const OVERPASS_SERVERS = [
   "https://overpass.kumi.systems/api/interpreter",
   "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
 ];
-const OVERPASS_TIMEOUT_MS = 30000;
+const OVERPASS_TIMEOUT_MS = 20000;
 const onlineFood = new Map(); // "lat,lng" làm tròn khoảng 1 km -> Promise danh sách quán
 
 function addressOf(tags) {
@@ -228,25 +232,34 @@ export function foodMatch(f, query) {
 export const foodMatches = (f, query) => foodMatch(f, query) > 0;
 
 /**
- * Quán trong 2 km, gần trước. [query] lọc theo tên quán, món ("phở", "ca phe");
- * [kind] là "quan_an" hoặc "quan_nuoc" (null = tất cả). Lọc trên mọi quán trong 2 km rồi mới lấy 60.
+ * Quán trong 10 km, gần trước. [query] lọc theo tên quán, món ("phở", "ca phe");
+ * [kind] là "quan_an" hoặc "quan_nuoc" (null = tất cả). Lọc trên mọi quán trong 10 km rồi mới lấy 60.
  */
 export async function foodNear(center, { query = "", kind = null } = {}) {
-  const all = await loadFoods();
-  const dLat = FOOD_RADIUS_KM / 111;
-  const dLng = FOOD_RADIUS_KM / (111 * Math.max(0.1, Math.cos((center.lat * Math.PI) / 180)));
-  let pool = all.filter(
-    (f) => Math.abs(f.lat - center.lat) <= dLat && Math.abs(f.lng - center.lng) <= dLng && distanceKm(f, center) <= FOOD_RADIUS_KM,
-  );
-  // File có sẵn không phủ tới chỗ này: hỏi Overpass (cần mạng, lỗi thì màn hình hiện "Thử lại").
-  if (!pool.length) pool = (await foodsOnline(center)).filter((f) => distanceKm(f, center) <= FOOD_RADIUS_KM);
-  return pool
+  const { pool, km } = await foodPool(center);
+  const matched = pool
     .filter((f) => !kind || f.category === kind)
     .map((f) => ({ f, level: foodMatch(f, query), km: distanceKm(f, center) }))
     .filter((x) => x.level > 0)
-    .sort((a, b) => b.level - a.level || a.km - b.km) // trùng trọn chữ trước, rồi gần trước
-    .slice(0, MAX_FOOD)
-    .map((x) => x.f);
+    .sort((a, b) => b.level - a.level || a.km - b.km); // trùng trọn chữ trước, rồi gần trước
+  const list = matched.slice(0, MAX_FOOD).map((x) => x.f);
+  list.radiusKm = km; // màn hình ghi "trong 10 km"
+  list.total = matched.length; // số quán khớp trước khi lấy 60 quán đầu
+  return list;
+}
+
+/** Mọi quán trong 10 km: lấy từ file food_vn.tsv (không cần mạng), file không có quán nào thì hỏi Overpass. */
+async function foodPool(center) {
+  const all = await loadFoods();
+  const km = FOOD_RADIUS_KM;
+  const dLat = km / 111;
+  const dLng = km / (111 * Math.max(0.1, Math.cos((center.lat * Math.PI) / 180)));
+  const within = (list) =>
+    list.filter((f) => Math.abs(f.lat - center.lat) <= dLat && Math.abs(f.lng - center.lng) <= dLng && distanceKm(f, center) <= km);
+  let pool = within(all);
+  // Cần mạng; lỗi thì màn hình hiện "Thử lại".
+  if (!pool.length) pool = within(await foodsOnline(center));
+  return { pool, km };
 }
 
 /** Tìm không dấu trong bộ dữ liệu; ít hơn 5 kết quả thì hỏi thêm Nominatim (OpenStreetMap). */
