@@ -29,4 +29,18 @@ class FoodDatasetTest {
         assertEquals(FoodPlaces.QUAN_NUOC, FoodPlaces.categoryOf(cafe.tags))
         assertFalse(cafe.tags.containsKey("cuisine"))
     }
+
+    @Test fun parse_removesQuotesAddedByExportTool() {
+        val rows = """
+            id	name	amenity	cuisine	address	lat	lng
+            n4	"Bún gỏi già, bún nước"	restaurant		21 Ngô Đức Kế, Ninh Kiều	10.02979	105.78704
+            n5	Cafe Thu An	cafe		"Hẻm 635 đường 30/4,, ,", Q. Ninh Kiều	10.01139	105.75640
+            n6	Cà Phê La Fenetre Soleil	cafe		"44, 1st floor" Lý Tự Trọng	10.7769	106.7009
+        """.trimIndent().lineSequence()
+        val (bun, thuAn, soleil) = FoodDataset.parse(rows)
+        assertEquals("Bún gỏi già, bún nước", bun.name)
+        assertEquals("Bún gỏi già, bún nước", bun.tags["name"])
+        assertEquals("Hẻm 635 đường 30/4, Q. Ninh Kiều", thuAn.address)
+        assertEquals("44, 1st floor Lý Tự Trọng", soleil.address)
+    }
 }

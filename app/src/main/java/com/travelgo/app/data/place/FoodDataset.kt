@@ -83,15 +83,25 @@ internal class FoodDataset(private val context: Context) {
                 if (c.size < 7) return@forEach
                 val lat = c[5].toDoubleOrNull() ?: return@forEach
                 val lng = c[6].toDoubleOrNull() ?: return@forEach
-                if (c[0].isBlank() || c[1].isBlank()) return@forEach
+                // Ô có dấu phẩy bị công cụ xuất file bọc ngoặc kép: "Bún gỏi già, bún nước" -> Bún gỏi già, bún nước.
+                val name = c[1].trim().removeSurrounding("\"")
+                if (c[0].isBlank() || name.isBlank()) return@forEach
                 val tags = buildMap {
-                    put("name", c[1])
+                    put("name", name)
                     put("amenity", c[2])
                     if (c[3].isNotBlank()) put("cuisine", c[3])
                 }
-                out += Entry(id = c[0], name = c[1], tags = tags, address = c[4], lat = lat, lng = lng)
+                out += Entry(id = c[0], name = name, tags = tags, address = cleanAddress(c[4]), lat = lat, lng = lng)
             }
             return out
         }
+
+        /**
+         * Địa chỉ bị bọc ngoặc kép một phần và thừa dấu phẩy khi xuất file:
+         * "44, 1st floor" Lý Tự Trọng -> 44, 1st floor Lý Tự Trọng;
+         * "Hẻm 635 đường 30/4,, ,", Q. Ninh Kiều -> Hẻm 635 đường 30/4, Q. Ninh Kiều.
+         */
+        fun cleanAddress(raw: String): String =
+            raw.replace("\"", "").split(',').map { it.trim() }.filter { it.isNotEmpty() }.joinToString(", ")
     }
 }
