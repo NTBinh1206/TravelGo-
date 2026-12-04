@@ -240,7 +240,7 @@ fun PlaceRowCard(
                     )
                     Spacer(Modifier.height(3.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (showPin) {
+                        if (showPin && subtitle.isNotBlank()) {
                             Icon(Icons.Outlined.LocationOn, contentDescription = null, tint = Muted, modifier = Modifier.size(15.dp))
                             Spacer(Modifier.width(4.dp))
                         }
@@ -258,7 +258,7 @@ fun PlaceRowCard(
                         Icon(Icons.Outlined.NearMe, contentDescription = null, tint = Blue, modifier = Modifier.size(17.dp))
                         Spacer(Modifier.width(4.dp))
                     }
-                    Text(formatKm(distanceKm), color = Blue, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    Text(if (distanceKm < 0.1) formatKm(distanceKm) else "~" + formatKm(distanceKm), color = Blue, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -310,7 +310,7 @@ fun PlaceTileCard(
                 )
             }
             Spacer(Modifier.height(4.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            if (subtitle.isNotBlank()) Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Outlined.LocationOn, contentDescription = null, tint = Muted, modifier = Modifier.size(15.dp))
                 Spacer(Modifier.width(4.dp))
                 Text(subtitle, color = Muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
