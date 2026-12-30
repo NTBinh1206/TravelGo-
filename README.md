@@ -65,13 +65,12 @@ TravelGo/              Ảnh thiết kế Figma 8 màn hình
 
 ## Phân công
 
-- Nguyễn Thế Bình: khung ứng dụng, đăng nhập, vị trí, chuyển sang MVVM, ăn uống, báo quán đóng cửa, OSRM.
+- Nguyễn Thế Bình (leader): khung ứng dụng, dùng firebase authentication, vị trí, chuyển sang MVVM, lấy dữ liệu địa điểm ăn uống, báo quán đóng cửa, OSRM , quản lý và kiểm tra toàn bộ mã nguồn , test UI/UX trên điện thoại thật.
 - Nguyễn Thị Ngọc Tuyến: dữ liệu địa điểm, Trang chủ, Khám phá, Tìm kiếm, Gần bạn, Chi tiết địa điểm, Yêu thích, bản đồ Khám phá.
 - Phùng Trung Tín: thuật toán và màn Lộ trình thông minh.
 
 ## Còn hạn chế
 
-- Mới chạy thử trên máy ảo, chưa thử trên điện thoại thật.
 - Đã bỏ đăng nhập Facebook: muốn mở cho mọi người, Meta yêu cầu xác minh doanh nghiệp bằng giấy tờ pháp lý.
 - Một số mạng ở Việt Nam chặn openstreetmap.org, khi đó không gửi được ghi chú OSM (báo cáo trong Firestore vẫn được lưu).
 
